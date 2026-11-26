@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "18e06cf3-815e-4009-8826-fa6d7ee3ca26",
-  "updatedAt": "2026-11-26T16:10:14.482Z",
+  "revision": "46582a56-81ac-4ac7-9e74-a1f0f1b5f49d",
+  "updatedAt": "2026-11-26T16:26:19.529Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -734,19 +734,16 @@
         "text_input",
         "text_output",
         "tool_calling",
-        "image_input",
-        "image_output",
-        "video_input",
         "structured_output",
         "streaming",
         "reasoning"
       ],
       "protocol": null,
-      "contextLimit": null,
+      "contextLimit": 32000,
       "metadata": {},
       "version": 1,
       "createdAt": 1795709414482,
-      "updatedAt": 1795709414482
+      "updatedAt": 1795710379528
     }
   ]
 }
