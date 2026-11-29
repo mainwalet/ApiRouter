@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "46582a56-81ac-4ac7-9e74-a1f0f1b5f49d",
-  "updatedAt": "2026-11-26T16:26:19.529Z",
+  "revision": "fae4a78b-3b79-489d-9f30-ab13e40c1ee5",
+  "updatedAt": "2026-11-29T15:48:16.380Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -331,7 +331,7 @@
       "provider": "pollinations",
       "model": "openai/gpt-6.1-sol",
       "displayName": "openai/gpt-6.1-sol",
-      "enabled": true,
+      "enabled": false,
       "capabilities": [
         "text_input",
         "text_output",
@@ -346,7 +346,7 @@
       "metadata": {},
       "version": 1,
       "createdAt": 1793302700888,
-      "updatedAt": 1794460936745
+      "updatedAt": 1795967296380
     },
     {
       "id": "mc_f0853a0dbd73fba1",
