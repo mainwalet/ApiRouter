@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "fae4a78b-3b79-489d-9f30-ab13e40c1ee5",
-  "updatedAt": "2026-11-29T15:48:16.380Z",
+  "revision": "1726317d-81e7-4a75-94d9-4574c9da612c",
+  "updatedAt": "2026-11-29T15:48:18.431Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -310,7 +310,7 @@
       "provider": "pollinations",
       "model": "deepseek/deepseek-v4.1-flash",
       "displayName": "deepseek/deepseek-v4.1-flash",
-      "enabled": true,
+      "enabled": false,
       "capabilities": [
         "text_input",
         "text_output",
@@ -324,7 +324,7 @@
       "metadata": {},
       "version": 1,
       "createdAt": 1793302628809,
-      "updatedAt": 1794460929428
+      "updatedAt": 1795967298431
     },
     {
       "id": "mc_1afa4590f9488f77",
