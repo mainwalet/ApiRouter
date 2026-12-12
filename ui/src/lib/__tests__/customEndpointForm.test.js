@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  EMPTY_FORM, MAX_MODELS, formFromEndpoint, formProblem, createBody, updateBody,
+  EMPTY_FORM, formFromEndpoint, formProblem, createBody, updateBody,
   discoverBody, discoverProblem, toggleModel, setManyModels, filterModels
 } from "../customEndpointForm.js";
 import { splitList } from "../../api/customEndpoints.js";
@@ -75,15 +75,15 @@ describe("Model picker helpers", () => {
     expect(toggleModel("a, b", "b", true)).toBe("a\nb");
   });
 
-  it("select-all stops at the limit and clear removes only what is asked", () => {
+  it("select-all adds every id (no limit) and clear removes only what is asked", () => {
     const ids = Array.from({ length: 150 }, (_, index) => `m${index}`);
-    expect(splitList(setManyModels("", ids, true))).toHaveLength(MAX_MODELS);
+    expect(splitList(setManyModels("", ids, true))).toHaveLength(150);
     expect(setManyModels("x\nm1\nm2", ["m1"], false)).toBe("x\nm2");
   });
 
-  it("refuses to save more than the gateway allows", () => {
-    const many = Array.from({ length: MAX_MODELS + 1 }, (_, index) => `m${index}`).join("\n");
-    expect(formProblem(filled({ models: many }), true)).toMatch(/At most 100/);
+  it("has no limit on how many models can be saved", () => {
+    const many = Array.from({ length: 1000 }, (_, index) => `m${index}`).join("\n");
+    expect(formProblem(filled({ models: many }), true)).toBeNull();
   });
 
   it("hides obvious non-text models and searches by name", () => {

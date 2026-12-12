@@ -19,8 +19,7 @@ import {
  * http(s) only, private hosts refused unless PLAYGROUND_ALLOW_PRIVATE_HOSTS.
  */
 
-const MAX_PAGES = 5;
-const MAX_MODELS = 2000;
+const MAX_PAGES = 100; // loop safety only; there is no cap on the number of models
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_ID_LENGTH = 256;
 const MAX_KEY_LENGTH = 4096;
@@ -182,7 +181,6 @@ export function createModelDiscovery({ allowPrivateHosts = false, timeoutMs = 20
         const payload = await fetchJson(request, { lookup: guarded, timeoutMs, apiKey });
         const { ids, next } = parseModelsResponse(protocol, payload);
         for (const id of ids) {
-          if (seen.size >= MAX_MODELS) { truncated = true; break; }
           seen.add(id);
         }
         page = next;

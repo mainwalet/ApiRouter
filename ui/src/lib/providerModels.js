@@ -3,9 +3,6 @@
  * they can be tested without a DOM.
  */
 
-/** Same ceiling the gateway enforces (MAX_PROVIDER_MODELS). */
-export const MAX_PROVIDER_MODELS = 300;
-
 /** What saving `next` would change compared with the list in use now. */
 export function diffModels(current, next) {
   const before = new Set(current ?? []);
@@ -19,7 +16,6 @@ export function diffModels(current, next) {
 /** The first thing wrong with the list about to be saved, or null. */
 export function modelsProblem(next) {
   if (next.length === 0) return "Keep at least one model, or use Reset to go back to the environment list.";
-  if (next.length > MAX_PROVIDER_MODELS) return `At most ${MAX_PROVIDER_MODELS} models per provider (${next.length} selected).`;
   return null;
 }
 

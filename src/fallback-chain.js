@@ -98,7 +98,6 @@ export function remembersSuccess() {
   return true;
 }
 
-const MAX_ENTRIES = 200;
 /**
  * The highest key index a chain entry may name. Exported so the API boundary
  * rejects an out-of-range index with the same number the store normalizes
@@ -193,7 +192,6 @@ export function normalizeEntries(value) {
     if (seen.has(id)) continue;
     seen.add(id);
     entries.push(entry);
-    if (entries.length >= MAX_ENTRIES) break;
   }
   return entries;
 }

@@ -46,7 +46,6 @@ export const ONE_MODEL_COOLDOWN_MARGIN = 1.01;
 // success. After a failure it cools for this long (any error, any status).
 export const ONE_MODEL_FAILURE_COOLDOWN_MS = 5 * 60 * 1000;
 export const ONE_MODEL_MAX_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-export const ONE_PROVIDER_MAX_MODELS = 50;
 
 /**
  * A key's id inside the chosen provider: its model and key index, "model::N".
@@ -129,7 +128,7 @@ export class OneModelStore {
       const models = normModels(Array.isArray(parsed?.models) ? parsed.models : [parsed?.model]);
       // A provider chosen with no model yet (mode off) is kept too, so the choice survives a restart.
       if (provider && provider.length <= 100
-        && models.length <= ONE_PROVIDER_MAX_MODELS && models.every((model) => model.length <= 300)) {
+        && models.every((model) => model.length <= 300)) {
         this.provider = provider;
         this.models = models;
         this.enabled = parsed?.enabled === true && models.length > 0;
@@ -210,7 +209,6 @@ export class OneModelStore {
     if (next.provider.length > 100 || nextModels.some((entry) => entry.length > 300)) {
       throw new Error("provider or model is too long");
     }
-    if (nextModels.length > ONE_PROVIDER_MAX_MODELS) throw new Error(`at most ${ONE_PROVIDER_MAX_MODELS} models`);
     if (next.enabled && (!next.provider || nextModels.length === 0)) {
       throw new Error("choose a provider and at least one model first");
     }
@@ -267,8 +265,7 @@ export class OneModelStore {
     if (!this.provider || normProvider(provider) !== this.provider) return false;
     const gone = new Set(normModels(removed));
     const kept = this.models.filter((model) => !gone.has(model));
-    const room = Math.max(0, ONE_PROVIDER_MAX_MODELS - kept.length);
-    const fresh = normModels(added).filter((model) => !kept.includes(model) && model.length <= 300).slice(0, room);
+    const fresh = normModels(added).filter((model) => !kept.includes(model) && model.length <= 300);
     const nextModels = [...kept, ...fresh];
     return this.set({
       enabled: this.enabled && nextModels.length > 0,

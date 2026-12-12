@@ -9,7 +9,7 @@ import {
 } from "../../api/customEndpoints.js";
 import { protocolLabel } from "../../lib/format.js";
 import {
-  EMPTY_FORM, MAX_MODELS, formFromEndpoint, formProblem, createBody, updateBody,
+  EMPTY_FORM, formFromEndpoint, formProblem, createBody, updateBody,
   discoverBody, discoverProblem, toggleModel, setManyModels, filterModels, looksLikeTextModel
 } from "../../lib/customEndpointForm.js";
 
@@ -256,7 +256,6 @@ export function CustomEndpoints({ onChanged, showHeading = true }) {
                           <label key={id} className="checkbox mono tiny" style={{ display: "flex", overflowWrap: "anywhere" }}>
                             <input
                               type="checkbox" checked={selected.has(id)}
-                              disabled={!selected.has(id) && models.length >= MAX_MODELS}
                               onChange={(event) => set({ models: toggleModel(form.models, id, event.target.checked) })}
                             />
                             {id}
@@ -275,7 +274,7 @@ export function CustomEndpoints({ onChanged, showHeading = true }) {
                     onChange={(event) => set({ models: event.target.value })}
                   />
                   <span className="field__hint">
-                    {models.length} selected{models.length > MAX_MODELS ? ` — over the limit of ${MAX_MODELS}` : ` (max ${MAX_MODELS})`}.
+                    {models.length} selected.
                     {" "}You can also type model names by hand, separated by commas or one per line.
                   </span>
                 </div>

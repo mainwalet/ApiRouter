@@ -19,7 +19,6 @@ import path from "node:path";
  */
 
 export const PROVIDER_MODELS_SCHEMA_VERSION = 1;
-export const MAX_PROVIDER_MODELS = 300;
 const MAX_MODEL_LENGTH = 256;
 const RETRY_INTERVAL_MS = 60_000;
 
@@ -56,9 +55,6 @@ export function cleanModelList(input) {
   const models = [...seen];
   if (models.length === 0) {
     throw new ProviderModelsError(400, "Keep at least one model, or use Reset to go back to the environment list.");
-  }
-  if (models.length > MAX_PROVIDER_MODELS) {
-    throw new ProviderModelsError(400, `At most ${MAX_PROVIDER_MODELS} models per provider (${models.length} selected).`);
   }
   return models;
 }

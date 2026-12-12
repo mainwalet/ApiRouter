@@ -48,7 +48,6 @@ import {
 
 export const MODEL_CONFIG_SCHEMA_VERSION = 1;
 export const MODEL_PROTOCOLS = Object.freeze(["openai-chat", "openai-responses", "anthropic", "gemini"]);
-export const MAX_MODEL_CONFIG_ENTRIES = 500;
 
 const MAX_PROVIDER_LENGTH = 100;
 const MAX_MODEL_LENGTH = 300;
@@ -386,7 +385,6 @@ export class ModelConfigStore {
       if (seenIds.has(entry.id)) { skipped.push(`duplicate id ${entry.id}`); continue; }
       const key = `${entry.provider}/${entry.model}`;
       if (seenModels.has(key)) { skipped.push(`duplicate ${key}`); continue; }
-      if (entries.length >= MAX_MODEL_CONFIG_ENTRIES) { skipped.push("too many entries"); break; }
       seenIds.add(entry.id);
       seenModels.add(key);
       entries.push(entry);
@@ -750,9 +748,6 @@ export class ModelConfigStore {
           "conflict"
         );
       }
-      if (this.entries.length >= MAX_MODEL_CONFIG_ENTRIES) {
-        throw bad(`At most ${MAX_MODEL_CONFIG_ENTRIES} model configurations`);
-      }
       const previous = this.entries;
       await this.persist([...this.entries, entry]);
       this.emit(previous);
@@ -867,10 +862,6 @@ export class ModelConfigStore {
             updatedAt: now
           });
         }
-      }
-
-      if (this.entries.length + created.length > MAX_MODEL_CONFIG_ENTRIES) {
-        throw bad(`At most ${MAX_MODEL_CONFIG_ENTRIES} model configurations`);
       }
 
       const warnings = [...adding.unknown, ...removing.unknown]

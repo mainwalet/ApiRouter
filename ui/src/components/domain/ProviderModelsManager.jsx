@@ -3,7 +3,7 @@ import { useToast } from "../../context/ToastContext.jsx";
 import { splitList } from "../../api/customEndpoints.js";
 import { discoverProviderModels, saveProviderModels, resetProviderModels } from "../../api/providers.js";
 import { toggleModel, setManyModels, filterModels, looksLikeTextModel } from "../../lib/customEndpointForm.js";
-import { MAX_PROVIDER_MODELS, diffModels, modelsProblem, describeDiff } from "../../lib/providerModels.js";
+import { diffModels, modelsProblem, describeDiff } from "../../lib/providerModels.js";
 import { StatusBadge } from "../ui/StatusBadge.jsx";
 
 /**
@@ -140,7 +140,7 @@ export function ProviderModelsManager({ record, onChanged }) {
                   onChange={(event) => setQuery(event.target.value)}
                 />
                 <button type="button" className="btn btn--sm" disabled={shown.length === 0}
-                  onClick={() => setText(setManyModels(text, shown, true, MAX_PROVIDER_MODELS))}>
+                  onClick={() => setText(setManyModels(text, shown, true))}>
                   Select all shown
                 </button>
                 <button type="button" className="btn btn--sm btn--ghost" disabled={shown.length === 0}
@@ -163,7 +163,6 @@ export function ProviderModelsManager({ record, onChanged }) {
                   <label key={id} className="checkbox mono tiny" style={{ display: "flex", overflowWrap: "anywhere" }}>
                     <input
                       type="checkbox" checked={selectedSet.has(id)}
-                      disabled={!selectedSet.has(id) && selected.length >= MAX_PROVIDER_MODELS}
                       onChange={(event) => setText(toggleModel(text, id, event.target.checked))}
                     />
                     {id}
@@ -194,7 +193,7 @@ export function ProviderModelsManager({ record, onChanged }) {
               autoCapitalize="off" autoCorrect="off" spellCheck={false}
               onChange={(event) => setText(event.target.value)}
             />
-            <span className="field__hint">One model per line, or separated by commas (max {MAX_PROVIDER_MODELS}). Order is the order they are tried in.</span>
+            <span className="field__hint">One model per line, or separated by commas. Order is the order they are tried in.</span>
           </div>
 
           <div className="row" style={{ gap: "var(--sp-2)", alignItems: "center", flexWrap: "wrap" }}>

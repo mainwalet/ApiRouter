@@ -5,9 +5,6 @@ import { splitList } from "../api/customEndpoints.js";
  * DOM.
  */
 
-/** Same ceiling the gateway enforces (MAX_MODELS_PER_ENDPOINT). */
-export const MAX_MODELS = 100;
-
 export const EMPTY_FORM = {
   name: "", baseUrl: "", protocol: "openai-chat", models: "", keys: "", replaceKeys: false
 };
@@ -30,7 +27,6 @@ export function formProblem(form, isNew) {
   if (!form.name.trim()) return "Enter a name.";
   if (!form.baseUrl.trim()) return "Enter a base URL.";
   if (models.length === 0) return "Add at least one model.";
-  if (models.length > MAX_MODELS) return `At most ${MAX_MODELS} models per endpoint (${models.length} selected).`;
   if (isNew && models.length > 0 && keys.length === 0) return "Add at least one API key.";
   if (form.replaceKeys && keys.length === 0) return "Enter the new keys, or untick Replace.";
   return null;
@@ -94,12 +90,11 @@ export function toggleModel(modelsText, id, on) {
   return list.join("\n");
 }
 
-/** Adds (on) or removes (off) many ids at once; adding stops at `limit` models in total. */
-export function setManyModels(modelsText, ids, on, limit = MAX_MODELS) {
+/** Adds (on) or removes (off) many ids at once. There is no limit on how many models can be selected. */
+export function setManyModels(modelsText, ids, on) {
   let list = splitList(modelsText);
   if (on) {
     for (const id of ids) {
-      if (list.length >= limit) break;
       if (!list.includes(id)) list.push(id);
     }
   } else {

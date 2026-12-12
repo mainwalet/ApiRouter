@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PROVIDER_MODELS, diffModels, modelsProblem, describeDiff } from "../providerModels.js";
+import { diffModels, modelsProblem, describeDiff } from "../providerModels.js";
 
 describe("provider model list helpers", () => {
   it("reports what saving would add and remove", () => {
@@ -13,9 +13,9 @@ describe("provider model list helpers", () => {
     expect(describeDiff({ added: [], removed: [] })).toBeNull();
   });
 
-  it("refuses an empty or oversized list", () => {
+  it("refuses an empty list but accepts any number of models", () => {
     expect(modelsProblem([])).toMatch(/at least one model/i);
-    expect(modelsProblem(Array.from({ length: MAX_PROVIDER_MODELS + 1 }, (_, i) => `m${i}`))).toMatch(/At most/);
+    expect(modelsProblem(Array.from({ length: 1000 }, (_, i) => `m${i}`))).toBeNull();
     expect(modelsProblem(["a"])).toBeNull();
   });
 });

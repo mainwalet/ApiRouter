@@ -27,7 +27,6 @@ export const isCustomProviderId = (id) => String(id ?? "").startsWith(CUSTOM_PRO
 
 export const MAX_ENDPOINTS = 20;
 export const MAX_KEYS_PER_ENDPOINT = 50;
-export const MAX_MODELS_PER_ENDPOINT = 100;
 const MAX_NAME_LENGTH = 60;
 const MAX_KEY_LENGTH = 4096;
 const MAX_MODEL_LENGTH = 256;
@@ -56,7 +55,6 @@ function toList(value) {
 function cleanModels(value, { required = true } = {}) {
   const models = toList(value);
   if (required && models.length === 0) throw bad("At least one model is required");
-  if (models.length > MAX_MODELS_PER_ENDPOINT) throw bad(`At most ${MAX_MODELS_PER_ENDPOINT} models per endpoint`);
   for (const model of models) {
     if (model.length > MAX_MODEL_LENGTH || hasControlChars(model)) throw bad("A model id is not valid");
   }

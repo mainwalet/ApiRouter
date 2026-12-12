@@ -1,7 +1,7 @@
 import { CUSTOM_PROTOCOLS } from "./custom-playground.js";
 import { createHash } from "node:crypto";
 import { describeHealth, HEALTH_STATES } from "./health.js";
-import { ONE_MODEL_MAX_COOLDOWN_MS, ONE_PROVIDER_MAX_MODELS, normalizeKeyId, oneModelKeyId } from "./one-model.js";
+import { ONE_MODEL_MAX_COOLDOWN_MS, normalizeKeyId, oneModelKeyId } from "./one-model.js";
 import { modelLatency, resetAutomaticOrderCache, routeOrder } from "./fallback-plan.js";
 import {
   FALLBACK_MODE_INFO,
@@ -1374,9 +1374,6 @@ export function createApi({
         } else if (body?.model !== undefined) {
           if (typeof body.model !== "string") return fail(req, res, 400, "model must be a string", "invalid_request");
           nextModels = body.model.trim() ? [body.model.trim()] : [];
-        }
-        if (nextModels && nextModels.length > ONE_PROVIDER_MAX_MODELS) {
-          return fail(req, res, 400, `at most ${ONE_PROVIDER_MAX_MODELS} models`, "invalid_request");
         }
         if ((hasProvider || nextModels !== null) && !(hasProvider && nextModels !== null)) {
           return fail(req, res, 400, "provider and models must be sent together", "invalid_request");
