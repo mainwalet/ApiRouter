@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "7a7972f7-ca79-47eb-96f7-0beb1367dbd6",
-  "updatedAt": "2026-12-12T06:05:11.442Z",
+  "revision": "9c53c5c1-20c9-499b-a295-f949883b6e0c",
+  "updatedAt": "2026-12-12T06:11:51.145Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -592,24 +592,6 @@
       "version": 1,
       "createdAt": 1794460154315,
       "updatedAt": 1794460333754
-    },
-    {
-      "id": "mc_45d484dd5bba52f3",
-      "provider": "custom-omnirute",
-      "model": "auto",
-      "displayName": "auto",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "streaming"
-      ],
-      "protocol": null,
-      "contextLimit": 1000000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1794461238897,
-      "updatedAt": 1794461238897
     },
     {
       "id": "mc_638f70ab397ec16e",
