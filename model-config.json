@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "9c53c5c1-20c9-499b-a295-f949883b6e0c",
-  "updatedAt": "2026-12-12T06:11:51.145Z",
+  "revision": "fd3b4131-ad27-4703-96ee-2bcee4c601fe",
+  "updatedAt": "2026-12-12T06:14:46.407Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -455,28 +455,6 @@
       "version": 1,
       "createdAt": 1793431714655,
       "updatedAt": 1793431731316
-    },
-    {
-      "id": "mc_323c9b875f6fd386",
-      "provider": "custom-refuseless",
-      "model": "deepseek-v4.1-flash-abliterated-free",
-      "displayName": "deepseek-v4.1-flash-abliterated-free",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 1000000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1793800128599,
-      "updatedAt": 1794459827679
     },
     {
       "id": "mc_fe7451cf9aa2abd8",
