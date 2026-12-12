@@ -1,22 +1,58 @@
 {
   "version": 1,
-  "revision": "2f02bb20-c308-4ce2-990c-760ef2fc666b",
-  "updatedAt": "2026-10-27T04:45:09.731Z",
+  "revision": "e0116b60-03a5-4ed1-a9a7-81f6b4eb4ce8",
+  "updatedAt": "2026-11-12T05:16:36.886Z",
   "providers": {
-    "agentrouter": {
+    "cloudflare": {
       "models": [
-        "gemini-3.8-flash",
-        "gemini-2.5-pro",
-        "gemini-nano-banana-2.1",
-        "gemini-omni-1.1-flash"
+        "@cf/qwen/qwen3.8-27b",
+        "@cf/nvidia/nemotron-3-120b-a12b",
+        "@cf/zai-org/glm-4.7-flash"
+      ]
+    },
+    "cohere": {
+      "models": [
+        "north-mini-code-1.0"
       ]
     },
     "gemini": {
       "models": [
-        "gemini-3.8-flash",
         "gemini-3.6-flash",
-        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
         "gemini-3-flash-preview"
+      ]
+    },
+    "llm7": {
+      "models": [
+        "nemotron-3-nano:30b"
+      ]
+    },
+    "mistral": {
+      "models": [
+        "mistral-medium-3.5"
+      ]
+    },
+    "opencode": {
+      "models": [
+        "nemotron-3.5-super-vl-free"
+      ]
+    },
+    "openrouter": {
+      "models": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free"
+      ]
+    },
+    "pollinations": {
+      "models": [
+        "openai/gpt-6.1-sol",
+        "deepseek/deepseek-v4.1-flash"
+      ]
+    },
+    "vercel": {
+      "models": [
+        "minimax/minimax-m3.1-flash",
+        "openai/gpt-5.1-codex-max",
+        "nvidia/nemotron-3-ultra-550b-a55b"
       ]
     }
   }

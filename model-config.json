@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "485d2488-61dc-4472-95c8-b713f8d8044c",
-  "updatedAt": "2026-10-27T04:52:03.926Z",
+  "revision": "1726317d-81e7-4a75-94d9-4574c9da612c",
+  "updatedAt": "2026-11-29T15:48:18.431Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -18,10 +18,11 @@
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 131000,
       "metadata": {},
       "version": 1,
       "createdAt": 1792779124211,
-      "updatedAt": 1792780217268
+      "updatedAt": 1793460868420
     },
     {
       "id": "mc_0fec7408b5a9fb4d",
@@ -38,38 +39,18 @@
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 64000,
       "metadata": {},
       "version": 1,
       "createdAt": 1792780390965,
-      "updatedAt": 1792782272711
-    },
-    {
-      "id": "mc_6e792560a28677ae",
-      "provider": "openrouter",
-      "model": "minimax/minimax-m3.1-flash:free",
-      "displayName": "minimax/minimax-m3.1-flash:free",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "video_input",
-        "structured_output",
-        "streaming"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792780907578,
-      "updatedAt": 1792783072773
+      "updatedAt": 1793460823595
     },
     {
       "id": "mc_c93830178f57be0b",
       "provider": "openrouter",
       "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
       "displayName": "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "enabled": true,
+      "enabled": false,
       "capabilities": [
         "text_input",
         "text_output",
@@ -78,256 +59,11 @@
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 1000000,
       "metadata": {},
       "version": 1,
       "createdAt": 1792781120437,
-      "updatedAt": 1792783086904
-    },
-    {
-      "id": "mc_58d51167851d5d19",
-      "provider": "openrouter",
-      "model": "poolside/laguna-s-2.1:free",
-      "displayName": "poolside/laguna-s-2.1:free",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792781199687,
-      "updatedAt": 1792781199687
-    },
-    {
-      "id": "mc_c87c22cec906bcca",
-      "provider": "cloudflare",
-      "model": "@cf/openai/gpt-oss-120b",
-      "displayName": "@cf/openai/gpt-oss-120b",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792781660350,
-      "updatedAt": 1792781660350
-    },
-    {
-      "id": "mc_6bf0ce4348268a7f",
-      "provider": "cloudflare",
-      "model": "@cf/nvidia/nemotron-3-120b-a12b",
-      "displayName": "@cf/nvidia/nemotron-3-120b-a12b",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792781685964,
-      "updatedAt": 1792781685964
-    },
-    {
-      "id": "mc_dae13db85a6e8a26",
-      "provider": "cloudflare",
-      "model": "@cf/qwen/qwen3.8-27b",
-      "displayName": "@cf/qwen/qwen3.8-27b",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792781720764,
-      "updatedAt": 1792781720764
-    },
-    {
-      "id": "mc_b394484ab6699382",
-      "provider": "cloudflare",
-      "model": "@cf/google/gemma-4-26b-a4b-it",
-      "displayName": "@cf/google/gemma-4-26b-a4b-it",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792781733897,
-      "updatedAt": 1792782376469
-    },
-    {
-      "id": "mc_f9709bb73f633dd5",
-      "provider": "cloudflare",
-      "model": "@cf/zai-org/glm-4.7-flash",
-      "displayName": "@cf/zai-org/glm-4.7-flash",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792781772159,
-      "updatedAt": 1792781772159
-    },
-    {
-      "id": "mc_38f1d57ea164cc40",
-      "provider": "cloudflare",
-      "model": "@cf/qwen/qwen3-30b-a3b-fp8",
-      "displayName": "@cf/qwen/qwen3-30b-a3b-fp8",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792781788978,
-      "updatedAt": 1792781788978
-    },
-    {
-      "id": "mc_aa2e38e0c75ebe60",
-      "provider": "cohere",
-      "model": "command-a-plus-05-2026",
-      "displayName": "command-a-plus-05-2026",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782093519,
-      "updatedAt": 1792782093519
-    },
-    {
-      "id": "mc_94753efb6b31aa65",
-      "provider": "cohere",
-      "model": "command-a-reasoning-08-2025",
-      "displayName": "command-a-reasoning-08-2025",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782135835,
-      "updatedAt": 1792782135835
-    },
-    {
-      "id": "mc_97914e5bf8e1133e",
-      "provider": "cohere",
-      "model": "command-a-03-2025",
-      "displayName": "command-a-03-2025",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782150007,
-      "updatedAt": 1792782150007
-    },
-    {
-      "id": "mc_acbfc9204756e300",
-      "provider": "gemini",
-      "model": "gemini-3.6-flash",
-      "displayName": "gemini-3.6-flash",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "audio_input",
-        "file_input",
-        "structured_output",
-        "streaming",
-        "reasoning",
-        "file_search"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782567631,
-      "updatedAt": 1793076723926
-    },
-    {
-      "id": "mc_f25eabc7978f5dc2",
-      "provider": "gemini",
-      "model": "gemini-3.8-flash",
-      "displayName": "gemini-3.8-flash",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "video_input",
-        "audio_input",
-        "file_input",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782667928,
-      "updatedAt": 1793076507596
+      "updatedAt": 1794460504809
     },
     {
       "id": "mc_98147032f0de1878",
@@ -344,10 +80,11 @@
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 131000,
       "metadata": {},
       "version": 1,
       "createdAt": 1792782712584,
-      "updatedAt": 1792782712584
+      "updatedAt": 1794460013198
     },
     {
       "id": "mc_8d84991c5390d20b",
@@ -365,243 +102,11 @@
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 131000,
       "metadata": {},
       "version": 1,
       "createdAt": 1792782728592,
-      "updatedAt": 1792782728592
-    },
-    {
-      "id": "mc_42fdbd077099f896",
-      "provider": "llm7",
-      "model": "DeepSeek-V4-Flash-0731",
-      "displayName": "DeepSeek-V4-Flash-0731",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782806525,
-      "updatedAt": 1792782806525
-    },
-    {
-      "id": "mc_1cc4af04014cab48",
-      "provider": "llm7",
-      "model": "GLM-5.3-Flash",
-      "displayName": "GLM-5.3-Flash",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782823158,
-      "updatedAt": 1792782823158
-    },
-    {
-      "id": "mc_30c253cee21c4efb",
-      "provider": "llm7",
-      "model": "minimax-m2.7",
-      "displayName": "minimax-m2.7",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782840827,
-      "updatedAt": 1792782840827
-    },
-    {
-      "id": "mc_ae72c098d1503f42",
-      "provider": "mistral",
-      "model": "devstral-medium-latest",
-      "displayName": "devstral-medium-latest",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "structured_output",
-        "streaming"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782912657,
-      "updatedAt": 1792782912657
-    },
-    {
-      "id": "mc_fc750ac65d110df6",
-      "provider": "mistral",
-      "model": "mistral-medium-3-5",
-      "displayName": "mistral-medium-3-5",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782940280,
-      "updatedAt": 1792782940280
-    },
-    {
-      "id": "mc_e55655e35b6ce762",
-      "provider": "opencode",
-      "model": "space-bunny-free",
-      "displayName": "space-bunny-free",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792782983909,
-      "updatedAt": 1792782983909
-    },
-    {
-      "id": "mc_23f190a74ad631b1",
-      "provider": "pollinations",
-      "model": "claude-fast",
-      "displayName": "claude-fast",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "structured_output",
-        "streaming"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792783134510,
-      "updatedAt": 1792783134510
-    },
-    {
-      "id": "mc_bf3bb1d1e65b2e4f",
-      "provider": "pollinations",
-      "model": "deepseek-pro",
-      "displayName": "deepseek-pro",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792783145067,
-      "updatedAt": 1792783145067
-    },
-    {
-      "id": "mc_0e85b0c8dd6519ea",
-      "provider": "pollinations",
-      "model": "glm",
-      "displayName": "glm",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792783158874,
-      "updatedAt": 1792783158874
-    },
-    {
-      "id": "mc_91e6b6bcf524a63d",
-      "provider": "pollinations",
-      "model": "kimi",
-      "displayName": "kimi",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792783175623,
-      "updatedAt": 1792783175623
-    },
-    {
-      "id": "mc_7102a1a636fe30b2",
-      "provider": "vercel",
-      "model": "inclusionai/ling-3.1-flash-free",
-      "displayName": "inclusionai/ling-3.1-flash-free",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792783206807,
-      "updatedAt": 1792783206807
-    },
-    {
-      "id": "mc_1491380ad3331a55",
-      "provider": "vercel",
-      "model": "poolside/laguna-s-2.1-free",
-      "displayName": "poolside/laguna-s-2.1-free",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792783216166,
-      "updatedAt": 1792783216166
+      "updatedAt": 1794460020810
     },
     {
       "id": "mc_d80d7292de8e9c53",
@@ -617,58 +122,91 @@
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 200000,
       "metadata": {},
       "version": 1,
       "createdAt": 1792783248369,
-      "updatedAt": 1792783248369
+      "updatedAt": 1794461087449
     },
     {
-      "id": "mc_ee796c486cfbd2ad",
-      "provider": "agentrouter",
-      "model": "gemini-3.8-flash",
-      "displayName": "gemini-3.8-flash",
+      "id": "mc_6bf0ce4348268a7f",
+      "provider": "cloudflare",
+      "model": "@cf/nvidia/nemotron-3-120b-a12b",
+      "displayName": "@cf/nvidia/nemotron-3-120b-a12b",
       "enabled": true,
       "capabilities": [
         "text_input",
         "text_output",
         "tool_calling",
-        "image_input",
-        "video_input",
-        "audio_output",
-        "file_input",
-        "structured_output",
         "streaming",
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 256000,
       "metadata": {},
       "version": 1,
-      "createdAt": 1793074637532,
-      "updatedAt": 1793074637532
+      "createdAt": 1793302282332,
+      "updatedAt": 1793460989489
     },
     {
-      "id": "mc_17aedbc2bd140187",
-      "provider": "gemini",
-      "model": "gemini-3.5-flash-lite",
-      "displayName": "gemini-3.5-flash-lite",
+      "id": "mc_dae13db85a6e8a26",
+      "provider": "cloudflare",
+      "model": "@cf/qwen/qwen3.8-27b",
+      "displayName": "@cf/qwen/qwen3.8-27b",
       "enabled": true,
       "capabilities": [
         "text_input",
         "text_output",
         "tool_calling",
-        "image_input",
-        "video_input",
-        "audio_input",
-        "file_input",
+        "image_input"
+      ],
+      "protocol": null,
+      "contextLimit": 256000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302307460,
+      "updatedAt": 1793461002355
+    },
+    {
+      "id": "mc_f9709bb73f633dd5",
+      "provider": "cloudflare",
+      "model": "@cf/zai-org/glm-4.7-flash",
+      "displayName": "@cf/zai-org/glm-4.7-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 131000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302315463,
+      "updatedAt": 1793461032181
+    },
+    {
+      "id": "mc_6574cf715a6cd8ed",
+      "provider": "cohere",
+      "model": "north-mini-code-1.0",
+      "displayName": "north-mini-code-1.0",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
         "structured_output",
         "streaming",
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 256000,
       "metadata": {},
       "version": 1,
-      "createdAt": 1793076569205,
-      "updatedAt": 1793076569205
+      "createdAt": 1793302365887,
+      "updatedAt": 1793461077485
     },
     {
       "id": "mc_39c2e566f68cd9ee",
@@ -683,16 +221,529 @@
         "image_input",
         "video_input",
         "audio_input",
+        "file_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302459271,
+      "updatedAt": 1794459957051
+    },
+    {
+      "id": "mc_da2c6c9458e1168c",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash",
+      "displayName": "gemini-3.5-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "video_input",
+        "audio_input",
+        "file_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302472377,
+      "updatedAt": 1794459962722
+    },
+    {
+      "id": "mc_acbfc9204756e300",
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "displayName": "gemini-3.6-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "video_input",
+        "audio_input",
+        "file_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302487153,
+      "updatedAt": 1794459968927
+    },
+    {
+      "id": "mc_bc765a9beacd2d3c",
+      "provider": "mistral",
+      "model": "mistral-medium-3.5",
+      "displayName": "mistral-medium-3.5",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 256000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302543262,
+      "updatedAt": 1794460120442
+    },
+    {
+      "id": "mc_6e4fd1ccfdab3de7",
+      "provider": "pollinations",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "displayName": "deepseek/deepseek-v4.1-flash",
+      "enabled": false,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302628809,
+      "updatedAt": 1795967298431
+    },
+    {
+      "id": "mc_1afa4590f9488f77",
+      "provider": "pollinations",
+      "model": "openai/gpt-6.1-sol",
+      "displayName": "openai/gpt-6.1-sol",
+      "enabled": false,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302700888,
+      "updatedAt": 1795967296380
+    },
+    {
+      "id": "mc_f0853a0dbd73fba1",
+      "provider": "llm7",
+      "model": "nemotron-3-nano:30b",
+      "displayName": "nemotron-3-nano:30b",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302751208,
+      "updatedAt": 1794460048992
+    },
+    {
+      "id": "mc_90954169f87ee8a9",
+      "provider": "vercel",
+      "model": "minimax/minimax-m3.1-flash",
+      "displayName": "minimax/minimax-m3.1-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "video_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302817362,
+      "updatedAt": 1794461042039
+    },
+    {
+      "id": "mc_e9d1f2a87dcdedbc",
+      "provider": "vercel",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b",
+      "displayName": "nvidia/nemotron-3-ultra-550b-a55b",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302832463,
+      "updatedAt": 1794461049578
+    },
+    {
+      "id": "mc_0e7a6eadefd14ff9",
+      "provider": "vercel",
+      "model": "openai/gpt-5.1-codex-max",
+      "displayName": "openai/gpt-5.1-codex-max",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "video_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 400000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793302851624,
+      "updatedAt": 1794461055348
+    },
+    {
+      "id": "mc_0ac50bb2a76d35fe",
+      "provider": "custom-moonmath",
+      "model": "deepseek-v4.1-flash",
+      "displayName": "deepseek-v4.1-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793431714655,
+      "updatedAt": 1793431731316
+    },
+    {
+      "id": "mc_0f8b2103eb17814d",
+      "provider": "custom-moonmath",
+      "model": "glm-5.3-flash",
+      "displayName": "glm-5.3-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793431714655,
+      "updatedAt": 1793431803418
+    },
+    {
+      "id": "mc_323c9b875f6fd386",
+      "provider": "custom-refuseless",
+      "model": "deepseek-v4.1-flash-abliterated-free",
+      "displayName": "deepseek-v4.1-flash-abliterated-free",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1793800128599,
+      "updatedAt": 1794459827679
+    },
+    {
+      "id": "mc_fe7451cf9aa2abd8",
+      "provider": "custom-respan",
+      "model": "gemini-4-carbon",
+      "displayName": "gemini-4-carbon",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "video_input",
+        "audio_input",
+        "file_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794459082659,
+      "updatedAt": 1794459082659
+    },
+    {
+      "id": "mc_a7c0e742bddd35fe",
+      "provider": "custom-respan",
+      "model": "gemma-4-26b-a4b-it",
+      "displayName": "gemma-4-26b-a4b-it",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "audio_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 262000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794459149145,
+      "updatedAt": 1794459149145
+    },
+    {
+      "id": "mc_d51913e28306f3f9",
+      "provider": "custom-respan",
+      "model": "gemma-4-31b-it",
+      "displayName": "gemma-4-31b-it",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
         "audio_output",
         "structured_output",
         "streaming",
         "reasoning"
       ],
       "protocol": null,
+      "contextLimit": 262000,
       "metadata": {},
       "version": 1,
-      "createdAt": 1793076679098,
-      "updatedAt": 1793076679098
+      "createdAt": 1794459181840,
+      "updatedAt": 1794459235671
+    },
+    {
+      "id": "mc_1092bdc62713c488",
+      "provider": "custom-respan",
+      "model": "glm-4.7-flash",
+      "displayName": "glm-4.7-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 200000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794459268472,
+      "updatedAt": 1794459268472
+    },
+    {
+      "id": "mc_89b394d3fd0c9855",
+      "provider": "opencode",
+      "model": "nemotron-3.5-super-vl-free",
+      "displayName": "nemotron-3.5-super-vl-free",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "video_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794460154315,
+      "updatedAt": 1794460333754
+    },
+    {
+      "id": "mc_45d484dd5bba52f3",
+      "provider": "custom-omnirute",
+      "model": "auto",
+      "displayName": "auto",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "streaming"
+      ],
+      "protocol": null,
+      "contextLimit": 1000000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794461238897,
+      "updatedAt": 1794461238897
+    },
+    {
+      "id": "mc_c0ae28b403d6a182",
+      "provider": "custom-coarena-ai",
+      "model": "claude-fable-5-2",
+      "displayName": "claude-fable-5-2",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 128000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794511412346,
+      "updatedAt": 1794511430939
+    },
+    {
+      "id": "mc_f0d6c5ca2a090826",
+      "provider": "custom-coarena-ai",
+      "model": "claude-opus-5-5",
+      "displayName": "claude-opus-5-5",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 128000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794511412346,
+      "updatedAt": 1794511438855
+    },
+    {
+      "id": "mc_060b998181b7c7f6",
+      "provider": "custom-coarena-ai",
+      "model": "deepseek-v4-1-flash-1017",
+      "displayName": "deepseek-v4-1-flash-1017",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 128000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794511412346,
+      "updatedAt": 1794511445667
+    },
+    {
+      "id": "mc_2b98ecb0c0193b19",
+      "provider": "custom-coarena-ai",
+      "model": "gemini-4-argon",
+      "displayName": "gemini-4-argon",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 128000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1794511412346,
+      "updatedAt": 1794511463061
+    },
+    {
+      "id": "mc_638f70ab397ec16e",
+      "provider": "custom-apisfreellm",
+      "model": "free-ai",
+      "displayName": "free-ai",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": 32000,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1795709414482,
+      "updatedAt": 1795710379528
     }
   ]
 }
