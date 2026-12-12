@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "1726317d-81e7-4a75-94d9-4574c9da612c",
-  "updatedAt": "2026-11-29T15:48:18.431Z",
+  "revision": "fea122a0-a5ed-40cf-99cb-7edf3dd8d782",
+  "updatedAt": "2026-12-12T06:00:15.784Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -631,98 +631,6 @@
       "version": 1,
       "createdAt": 1794461238897,
       "updatedAt": 1794461238897
-    },
-    {
-      "id": "mc_c0ae28b403d6a182",
-      "provider": "custom-coarena-ai",
-      "model": "claude-fable-5-2",
-      "displayName": "claude-fable-5-2",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "image_output",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 128000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1794511412346,
-      "updatedAt": 1794511430939
-    },
-    {
-      "id": "mc_f0d6c5ca2a090826",
-      "provider": "custom-coarena-ai",
-      "model": "claude-opus-5-5",
-      "displayName": "claude-opus-5-5",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "image_output",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 128000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1794511412346,
-      "updatedAt": 1794511438855
-    },
-    {
-      "id": "mc_060b998181b7c7f6",
-      "provider": "custom-coarena-ai",
-      "model": "deepseek-v4-1-flash-1017",
-      "displayName": "deepseek-v4-1-flash-1017",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "image_output",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 128000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1794511412346,
-      "updatedAt": 1794511445667
-    },
-    {
-      "id": "mc_2b98ecb0c0193b19",
-      "provider": "custom-coarena-ai",
-      "model": "gemini-4-argon",
-      "displayName": "gemini-4-argon",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "image_output",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 128000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1794511412346,
-      "updatedAt": 1794511463061
     },
     {
       "id": "mc_638f70ab397ec16e",
