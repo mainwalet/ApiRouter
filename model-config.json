@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "fea122a0-a5ed-40cf-99cb-7edf3dd8d782",
-  "updatedAt": "2026-12-12T06:00:15.784Z",
+  "revision": "7a7972f7-ca79-47eb-96f7-0beb1367dbd6",
+  "updatedAt": "2026-12-12T06:05:11.442Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -455,27 +455,6 @@
       "version": 1,
       "createdAt": 1793431714655,
       "updatedAt": 1793431731316
-    },
-    {
-      "id": "mc_0f8b2103eb17814d",
-      "provider": "custom-moonmath",
-      "model": "glm-5.3-flash",
-      "displayName": "glm-5.3-flash",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 1000000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1793431714655,
-      "updatedAt": 1793431803418
     },
     {
       "id": "mc_323c9b875f6fd386",
