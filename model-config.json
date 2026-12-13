@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "ce674e3a-943d-4025-b168-c8a0db9cfeea",
-  "updatedAt": "2026-12-13T10:01:31.590Z",
+  "revision": "7095bb86-c8a4-4471-92bc-4ad8d3cbe08f",
+  "updatedAt": "2026-12-13T10:06:01.641Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -373,7 +373,7 @@
       "provider": "vercel",
       "model": "minimax/minimax-m3.1-flash",
       "displayName": "minimax/minimax-m3.1-flash",
-      "enabled": true,
+      "enabled": false,
       "capabilities": [
         "text_input",
         "text_output",
@@ -389,7 +389,7 @@
       "metadata": {},
       "version": 1,
       "createdAt": 1793302817362,
-      "updatedAt": 1794461042039
+      "updatedAt": 1797156361641
     },
     {
       "id": "mc_e9d1f2a87dcdedbc",
