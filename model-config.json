@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "7095bb86-c8a4-4471-92bc-4ad8d3cbe08f",
-  "updatedAt": "2026-12-13T10:06:01.641Z",
+  "revision": "7f934c16-9fe3-4dd7-ae81-29039e7e001d",
+  "updatedAt": "2026-12-13T10:06:04.252Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -416,7 +416,7 @@
       "provider": "vercel",
       "model": "openai/gpt-5.1-codex-max",
       "displayName": "openai/gpt-5.1-codex-max",
-      "enabled": true,
+      "enabled": false,
       "capabilities": [
         "text_input",
         "text_output",
@@ -432,7 +432,7 @@
       "metadata": {},
       "version": 1,
       "createdAt": 1793302851624,
-      "updatedAt": 1794461055348
+      "updatedAt": 1797156364252
     },
     {
       "id": "mc_0ac50bb2a76d35fe",
