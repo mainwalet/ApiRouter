@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "fd3b4131-ad27-4703-96ee-2bcee4c601fe",
-  "updatedAt": "2026-12-12T06:14:46.407Z",
+  "revision": "81d90602-e52e-4a97-b492-569db595743d",
+  "updatedAt": "2026-12-13T08:01:35.949Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -591,6 +591,131 @@
       "version": 1,
       "createdAt": 1795709414482,
       "updatedAt": 1795710379528
+    },
+    {
+      "id": "mc_6d83f665bd45e2b1",
+      "provider": "custom-experientiallabs",
+      "model": "deepseek-v4.1-flash-1017",
+      "displayName": "deepseek-v4.1-flash-1017",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning",
+        "file_search",
+        "computer_use"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797148895948,
+      "updatedAt": 1797148895948
+    },
+    {
+      "id": "mc_7dfd3b8beac4299b",
+      "provider": "custom-experientiallabs",
+      "model": "deepseek-v4.1-flash-1017:free",
+      "displayName": "deepseek-v4.1-flash-1017:free",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning",
+        "file_search",
+        "computer_use"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797148895948,
+      "updatedAt": 1797148895948
+    },
+    {
+      "id": "mc_5e81a9df52847f7d",
+      "provider": "custom-experientiallabs",
+      "model": "gpt-6-luna",
+      "displayName": "gpt-6-luna",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning",
+        "file_search",
+        "computer_use"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797148895948,
+      "updatedAt": 1797148895948
+    },
+    {
+      "id": "mc_4b9da4413fd194bf",
+      "provider": "custom-experientiallabs",
+      "model": "gpt-6-luna:free",
+      "displayName": "gpt-6-luna:free",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning",
+        "file_search",
+        "computer_use"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797148895948,
+      "updatedAt": 1797148895948
+    },
+    {
+      "id": "mc_935f2c133c11a7d0",
+      "provider": "custom-experientiallabs",
+      "model": "gpt-6.3-astra:free",
+      "displayName": "gpt-6.3-astra:free",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "image_output",
+        "structured_output",
+        "streaming",
+        "reasoning",
+        "file_search",
+        "computer_use"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797148895948,
+      "updatedAt": 1797148895948
     }
   ]
 }
