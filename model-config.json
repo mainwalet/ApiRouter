@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "81d90602-e52e-4a97-b492-569db595743d",
-  "updatedAt": "2026-12-13T08:01:35.949Z",
+  "revision": "ce674e3a-943d-4025-b168-c8a0db9cfeea",
+  "updatedAt": "2026-12-13T10:01:31.590Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -213,7 +213,7 @@
       "provider": "gemini",
       "model": "gemini-3-flash-preview",
       "displayName": "gemini-3-flash-preview",
-      "enabled": true,
+      "enabled": false,
       "capabilities": [
         "text_input",
         "text_output",
@@ -231,7 +231,7 @@
       "metadata": {},
       "version": 1,
       "createdAt": 1793302459271,
-      "updatedAt": 1794459957051
+      "updatedAt": 1797156091590
     },
     {
       "id": "mc_da2c6c9458e1168c",
