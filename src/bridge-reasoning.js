@@ -27,9 +27,10 @@ export function effortFromBudget(budget) {
 }
 
 const normEffort = (value) => {
-  const text = String(value ?? "").toLowerCase();
+  const text = String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
   if (text === "minimal" || text === "low" || text === "medium" || text === "high") return text;
-  if (text === "xhigh" || text === "max") return "xhigh";
+  // "Ultra" (Codex's top level) and the other spellings of the maximum level.
+  if (text === "xhigh" || text === "max" || text === "ultra" || text === "extrahigh" || text === "extrahighmax") return "xhigh";
   return null;
 };
 
@@ -198,6 +199,36 @@ export function withEffort(body, clientProtocol, effort, target = null) {
     // Thinking requires the default temperature and no top_p / top_k.
     const { temperature, top_p, top_k, ...rest } = body;
     return { ...rest, thinking };
+  }
+  return body;
+}
+
+/**
+ * The effort the CLIENT asked for wins; the Control Panel's effort is only the fallback for a
+ * request that carries none. (`withEffort` always overwrites, which made a client asking for
+ * "high" / "ultra" run at the panel's "medium".)
+ *
+ *   - the request names an effort or a thinking budget -> kept as sent. For the OpenAI
+ *     protocols the value is only normalised ("ultra" -> "xhigh"); the Anthropic / Gemini
+ *     budgets are left untouched.
+ *   - the request names nothing -> the panel effort is applied exactly like `withEffort`.
+ *
+ * Call it only for a target that declares `reasoning` (see server.js).
+ */
+export function withRequestedEffort(body, clientProtocol, panelEffort, target = null) {
+  if (!isObject(body)) return body;
+  const asked = readReasoning(body, clientProtocol);
+  if (!asked) return withEffort(body, clientProtocol, panelEffort, target);
+
+  if (clientProtocol === "openai-chat") {
+    const level = asked.effort;
+    if (body.reasoning_effort === level && !("reasoning" in body)) return body;
+    const { reasoning, ...rest } = body;
+    return { ...rest, reasoning_effort: level };
+  }
+  if (clientProtocol === "openai-responses") {
+    if (body.reasoning?.effort === asked.effort) return body;
+    return { ...body, reasoning: { ...(isObject(body.reasoning) ? body.reasoning : {}), effort: asked.effort } };
   }
   return body;
 }

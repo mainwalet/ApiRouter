@@ -3,9 +3,10 @@ import { useSystemStatus } from "../../context/SystemStatusContext.jsx";
 import { setEffort } from "../../api/effort.js";
 
 /**
- * Model effort selector. One choice applies to every provider and model that
- * reasons; models that do not declare `reasoning` never receive it. Medium is
- * the default.
+ * Model effort selector. This is the DEFAULT effort: it applies to every
+ * provider and model that reasons, but only for requests that do not name an
+ * effort themselves. An effort sent by the client (e.g. Codex high / ultra) wins.
+ * Models that do not declare `reasoning` never receive it. Medium is the default.
  */
 export function EffortControl() {
   const { system, reload } = useSystemStatus();

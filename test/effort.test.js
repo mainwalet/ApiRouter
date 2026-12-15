@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { EffortState, DEFAULT_EFFORT, normalizeEffortLevel } from "../src/effort-state.js";
-import { withEffort, readReasoning, chatEffort, responsesReasoning } from "../src/bridge-reasoning.js";
+import { withEffort, readReasoning, chatEffort, responsesReasoning, effortLabel } from "../src/bridge-reasoning.js";
 
 test("effort defaults to medium and accepts the four levels", () => {
   const state = new EffortState();
@@ -78,4 +78,45 @@ test("default (medium) panel effort leaves Gemini 3.x on its lowest-thinking def
 test("xhigh is only sent to models that accept it", () => {
   for (const model of ["gpt-5", "gpt-5-mini", "gpt-5.1", "gpt-oss-120b"]) assert.equal(chatEffortFix({ effort: "xhigh" }, { model }), "high");
   for (const model of ["gpt-5.2", "gpt-5.1-codex-max"]) assert.equal(chatEffortFix({ effort: "xhigh" }, { model }), "xhigh");
+});
+
+import { withRequestedEffort } from "../src/bridge-reasoning.js";
+
+test("the effort the client sends wins over the panel effort", () => {
+  const chat = withRequestedEffort({ model: "m", reasoning_effort: "high" }, "openai-chat", "medium");
+  assert.equal(chat.reasoning_effort, "high");
+
+  const responses = withRequestedEffort({ model: "m", reasoning: { effort: "xhigh", summary: "auto" } }, "openai-responses", "medium");
+  assert.deepEqual(responses.reasoning, { effort: "xhigh", summary: "auto" });
+
+  const low = withRequestedEffort({ model: "m", reasoning: { effort: "low" } }, "openai-responses", "xhigh");
+  assert.equal(low.reasoning.effort, "low");
+});
+
+test("Ultra from the client is treated as xhigh and is not replaced by the panel", () => {
+  const responses = withRequestedEffort({ model: "m", reasoning: { effort: "ultra" } }, "openai-responses", "medium");
+  assert.equal(responses.reasoning.effort, "xhigh");
+  const chat = withRequestedEffort({ model: "m", reasoning_effort: "Ultra" }, "openai-chat", "low");
+  assert.equal(chat.reasoning_effort, "xhigh");
+});
+
+test("client thinking budgets are kept as sent", () => {
+  const anthropic = { max_tokens: 32000, messages: [], thinking: { type: "enabled", budget_tokens: 16000 }, temperature: 1 };
+  assert.equal(withRequestedEffort(anthropic, "anthropic", "low"), anthropic);
+  const gemini = { generationConfig: { thinkingConfig: { thinkingBudget: 20000 } } };
+  assert.equal(withRequestedEffort(gemini, "gemini", "low"), gemini);
+});
+
+test("the panel effort is only the fallback when the request carries none", () => {
+  const chat = withRequestedEffort({ model: "m" }, "openai-chat", "high");
+  assert.equal(chat.reasoning_effort, "high");
+  const responses = withRequestedEffort({ model: "m" }, "openai-responses", "low");
+  assert.deepEqual(responses.reasoning, { effort: "low" });
+  const anthropic = withRequestedEffort({ max_tokens: 32000, messages: [] }, "anthropic", "high");
+  assert.deepEqual(anthropic.thinking, { type: "enabled", budget_tokens: 16384 });
+});
+
+test("a request effort of high shows as high on the log card even with the panel on medium", () => {
+  const body = withRequestedEffort({ model: "m", reasoning: { effort: "high" } }, "openai-responses", "medium", { model: "gpt-6-astra" });
+  assert.equal(effortLabel(body, "openai-responses", { model: "gpt-6-astra" }, "openai-chat"), "high");
 });

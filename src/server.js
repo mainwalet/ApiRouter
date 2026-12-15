@@ -19,7 +19,7 @@ import { probeTargetHealth, PROBE_TIMEOUT_MS } from "./health-checks.js";
 import { FAILURE_SCOPE, RouteSession, SessionStore, parseRetryAfterMs, withFallback } from "./router.js";
 import { screenForOutOfCredits } from "./upstream-screen.js";
 import { clientProtocol, buildUpstreamRequest, readJsonBody, isGeminiStream } from "./adapters.js";
-import { withoutReasoning, withDefaultGeminiThinking, withEffort, effortLabel } from "./bridge-reasoning.js";
+import { withoutReasoning, withDefaultGeminiThinking, withRequestedEffort, effortLabel } from "./bridge-reasoning.js";
 import { PROVIDERS } from "./providers/catalog.js";
 import { createApi } from "./api.js";
 import { createSseUsageTap, createJsonUsageTap, tapBytes, tapEvents, usageFrom } from "./usage.js";
@@ -1224,7 +1224,7 @@ async function proxy(req, res, protocol, pathname) {
         try {
           const reasons = (capabilityLookup(target)?.capabilities ?? []).includes("reasoning");
           attemptEffort = effortLabel(
-            withDefaultGeminiThinking(reasons ? withEffort(body, protocol, effortState.effort, target) : withoutReasoning(body), protocol, target),
+            withDefaultGeminiThinking(reasons ? withRequestedEffort(body, protocol, effortState.effort, target) : withoutReasoning(body), protocol, target),
             protocol, target, upstreamProtocol
           );
         } catch { attemptEffort = null; }
@@ -1285,7 +1285,7 @@ async function proxy(req, res, protocol, pathname) {
           // stripped for every other target, on a native passthrough as well as a bridged call
           // (the request is otherwise unchanged).
           const declaresReasoning = (capabilityLookup(target)?.capabilities ?? []).includes("reasoning");
-          const bridgeBody = withDefaultGeminiThinking(declaresReasoning ? withEffort(body, protocol, effortState.effort, target) : withoutReasoning(body), protocol, target);
+          const bridgeBody = withDefaultGeminiThinking(declaresReasoning ? withRequestedEffort(body, protocol, effortState.effort, target) : withoutReasoning(body), protocol, target);
           const request = !translated
             ? buildUpstreamRequest(target, protocol, bridgeBody, req.headers, { stream: wantsStream })
             : bridgeKind === "codex"
