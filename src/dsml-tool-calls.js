@@ -26,6 +26,13 @@ const PARAM = new RegExp(
 // A tail that could still turn into the opening marker once more text arrives.
 const PARTIAL_OPEN = new RegExp(`^<[\\s|｜]*(?:D(?:S(?:M(?:L[\\s|｜]*\\w*)?)?)?)?$`, "i");
 
+// Some models also wrap their status lines in <commentary>...</commentary>, a
+// channel marker that is meant for the client, not for the reader. The tags
+// are dropped and the words inside are kept.
+const COMMENTARY_TAG = /<\/?commentary>/gi;
+const PARTIAL_COMMENTARY = /^<\/?(?:c(?:o(?:m(?:m(?:e(?:n(?:t(?:a(?:r(?:y)?)?)?)?)?)?)?)?)?)?$/i;
+const clean = (text) => text.replace(COMMENTARY_TAG, "");
+
 function parseValue(raw, attrs) {
   const isString = /string\s*=\s*"true"/i.test(attrs);
   if (isString) return raw;
@@ -46,7 +53,8 @@ export function parseDsmlInvokes(block) {
 
 /** Non-streaming: split a full text into its remaining text and its DSML tool calls. */
 export function extractDsmlCalls(text) {
-  if (typeof text !== "string" || !OPEN.test(text)) return { text, calls: [] };
+  if (typeof text !== "string") return { text, calls: [] };
+  if (!OPEN.test(text)) return { text: clean(text), calls: [] };
   const calls = [];
   let rest = "";
   let cursor = text;
@@ -66,7 +74,7 @@ export function extractDsmlCalls(text) {
     }
     cursor = close ? afterOpen.slice(close.index + close[0].length) : "";
   }
-  return { text: rest.trim() ? rest : "", calls };
+  return { text: rest.trim() ? clean(rest) : "", calls };
 }
 
 /**
@@ -104,7 +112,8 @@ export class DsmlStreamFilter {
         continue;
       }
       const lt = this.buf.lastIndexOf("<");
-      if (lt >= 0 && this.buf.length - lt < 48 && PARTIAL_OPEN.test(this.buf.slice(lt))) {
+      const tail = lt >= 0 ? this.buf.slice(lt) : "";
+      if (lt >= 0 && tail.length < 48 && (PARTIAL_OPEN.test(tail) || PARTIAL_COMMENTARY.test(tail))) {
         text += this.buf.slice(0, lt);
         this.buf = this.buf.slice(lt);
       } else {
@@ -113,7 +122,7 @@ export class DsmlStreamFilter {
       }
       break;
     }
-    return { text, calls };
+    return { text: clean(text), calls };
   }
 
   /** End of stream: release anything still held. */
@@ -129,6 +138,6 @@ export class DsmlStreamFilter {
     }
     this.buf = "";
     this.inBlock = false;
-    return { text, calls };
+    return { text: clean(text), calls };
   }
 }

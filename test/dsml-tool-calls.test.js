@@ -106,3 +106,21 @@ test("streaming a function (non-custom) tool emits arguments as JSON", async () 
   assert.equal(tool.name, "shell");
   assert.deepEqual(JSON.parse(tool.arguments), { cmd: "ls" });
 });
+
+test("<commentary> tags are dropped and their words kept, however the text is chunked", () => {
+  const whole = "I'll help.\n<commentary> Starting image generation. </commentary>\nDone <b>.";
+  for (const size of [1, 2, 5, 11, whole.length]) {
+    const filter = new DsmlStreamFilter();
+    let text = "";
+    for (let i = 0; i < whole.length; i += size) text += filter.push(whole.slice(i, i + size)).text;
+    text += filter.flush().text;
+    assert.equal(text, "I'll help.\n Starting image generation. \nDone <b>.", `size ${size}`);
+  }
+  assert.equal(extractDsmlCalls("a <commentary>b</commentary> c").text, "a b c");
+});
+
+test("streaming Responses output shows commentary text without its tags", async () => {
+  const frames = await collect(streamToResponses("openai-chat", events(chunk("Hi <comm"), chunk("entary>working</commentary>"), chunk(null, "stop"), "[DONE]"), "m", {}));
+  const shown = parseData(frames).filter((e) => e.type === "response.output_text.delta").map((e) => e.delta).join("");
+  assert.equal(shown, "Hi working");
+});

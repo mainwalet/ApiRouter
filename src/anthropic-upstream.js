@@ -22,8 +22,17 @@ import { anthropicThinking, readReasoning } from "./bridge-reasoning.js";
  * available" for every other client protocol.
  */
 
-/** Anthropic requires `max_tokens`; OpenAI-style clients may omit it. */
-const DEFAULT_MAX_TOKENS = 4096;
+/**
+ * Anthropic requires `max_tokens`; OpenAI-style clients (Codex, for one) omit it.
+ * 4096 cut long answers and tool calls short ("Incomplete response ...
+ * max_output_tokens"), so the default is 64000 and can be set with
+ * DEFAULT_MAX_TOKENS. Read per call so a value from .env is always seen.
+ */
+const FALLBACK_MAX_TOKENS = 64000;
+function defaultMaxTokens() {
+  const n = Number(String(process.env.DEFAULT_MAX_TOKENS ?? "").trim());
+  return Number.isSafeInteger(n) && n > 0 ? n : FALLBACK_MAX_TOKENS;
+}
 
 const newId = (prefix) => prefix + "_" + randomUUID().replace(/-/g, "").slice(0, 24);
 
@@ -153,7 +162,7 @@ export function chatToAnthropicRequest(body, model) {
 
   const payload = {
     model,
-    max_tokens: positiveInt(body?.max_completion_tokens) ?? positiveInt(body?.max_tokens) ?? DEFAULT_MAX_TOKENS,
+    max_tokens: positiveInt(body?.max_completion_tokens) ?? positiveInt(body?.max_tokens) ?? defaultMaxTokens(),
     messages: turns.map((turn) => ({
       role: turn.role,
       content: turn.role === "user" ? toolResultsFirst(turn.content) : turn.content
@@ -197,7 +206,7 @@ export function chatToAnthropicRequest(body, model) {
   // The default limit was chosen for plain answers. When the client set none and asked for
   // reasoning, add the thinking budget on top, so the answer is not squeezed out.
   const clientSetLimit = positiveInt(body?.max_completion_tokens) ?? positiveInt(body?.max_tokens);
-  const withRoom = reasoning && !clientSetLimit ? { max: DEFAULT_MAX_TOKENS + reasoning.budget } : null;
+  const withRoom = reasoning && !clientSetLimit ? { max: defaultMaxTokens() + reasoning.budget } : null;
   const thinking = anthropicThinking(reasoning, withRoom ? withRoom.max : payload.max_tokens);
   const forcedTool = payload.tool_choice?.type === "any" || payload.tool_choice?.type === "tool";
   const toolTurn = payload.messages.some((m) => m.role === "assistant" && m.content.some((b) => b.type === "tool_use"));
