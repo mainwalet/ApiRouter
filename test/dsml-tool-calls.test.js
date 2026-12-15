@@ -124,3 +124,57 @@ test("streaming Responses output shows commentary text without its tags", async 
   const shown = parseData(frames).filter((e) => e.type === "response.output_text.delta").map((e) => e.delta).join("");
   assert.equal(shown, "Hi working");
 });
+
+// ---- <tool_call> text format (seen from Codex with a DeepSeek-style model) ----
+
+const SKILL_CALL = [
+  "Reading the imagegen skill to prepare for image generation.</think><tool_call>skills.read",
+  "<authority>",
+  "<kind>filesystem</kind>",
+  "</authority>",
+  "<package>imagegen</package>",
+  "<main_resource>imagegen/SKILL.md</main_resource>"
+].join("\n");
+const SKILL_ARGS = { authority: { kind: "filesystem" }, package: "imagegen", main_resource: "imagegen/SKILL.md" };
+
+test("extractDsmlCalls turns an unclosed <tool_call> with XML arguments into a call and drops </think>", () => {
+  const { text, calls } = extractDsmlCalls(SKILL_CALL);
+  assert.equal(text, "Reading the imagegen skill to prepare for image generation.");
+  assert.deepEqual(calls, [{ name: "skills.read", args: SKILL_ARGS }]);
+});
+
+test("extractDsmlCalls reads JSON and arg_key/arg_value <tool_call> bodies", () => {
+  assert.deepEqual(
+    extractDsmlCalls('<tool_call>{"name":"exec","arguments":{"command":"ls"}}</tool_call>').calls,
+    [{ name: "exec", args: { command: "ls" } }]
+  );
+  assert.deepEqual(
+    extractDsmlCalls("<tool_call>exec<arg_key>command</arg_key><arg_value>ls -la</arg_value><arg_key>n</arg_key><arg_value>3</arg_value></tool_call>").calls,
+    [{ name: "exec", args: { command: "ls -la", n: 3 } }]
+  );
+});
+
+test("a <tool_call> that holds no usable call is kept as text", () => {
+  const src = "Use <tool_call> to call tools, like this: <tool_call> 123 </tool_call> done.";
+  const { text, calls } = extractDsmlCalls(src);
+  assert.equal(calls.length, 0);
+  assert.ok(text.includes("123"));
+});
+
+test("DsmlStreamFilter handles <tool_call> text however it is chunked, and flush finishes an unclosed one", () => {
+  for (const size of [1, 2, 5, 13, SKILL_CALL.length]) {
+    const filter = new DsmlStreamFilter();
+    let text = "";
+    const calls = [];
+    for (let i = 0; i < SKILL_CALL.length; i += size) {
+      const out = filter.push(SKILL_CALL.slice(i, i + size));
+      text += out.text;
+      calls.push(...out.calls);
+    }
+    const end = filter.flush();
+    text += end.text;
+    calls.push(...end.calls);
+    assert.equal(text, "Reading the imagegen skill to prepare for image generation.", `size ${size}`);
+    assert.deepEqual(calls, [{ name: "skills.read", args: SKILL_ARGS }], `size ${size}`);
+  }
+});
