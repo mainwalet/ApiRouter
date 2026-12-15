@@ -87,7 +87,7 @@ export function withoutReasoning(body) {
  * endpoint would answer 400 to it, so "xhigh" is sent as "high" there; the
  * thinking-budget protocols (Anthropic, Gemini) keep the larger budget.
  */
-const XHIGH_EFFORT_MODEL = /(?:^|[/:])gpt-5\.(?:[2-9]|\d{2,})(?![\d])|codex-max/i;
+const XHIGH_EFFORT_MODEL = /(?:^|[/:])gpt-5\.(?:[2-9]|\d{2,})(?![\d])|(?:^|[/:])gpt-(?:[6-9]|\d{2,})(?![\d])|codex-max/i;
 const wireEffort = (effort, target) => {
   if (effort !== "xhigh") return effort;
   return XHIGH_EFFORT_MODEL.test(String(target?.model ?? "")) ? "xhigh" : "high";
@@ -229,6 +229,84 @@ export function withRequestedEffort(body, clientProtocol, panelEffort, target = 
   if (clientProtocol === "openai-responses") {
     if (body.reasoning?.effort === asked.effort) return body;
     return { ...body, reasoning: { ...(isObject(body.reasoning) ? body.reasoning : {}), effort: asked.effort } };
+  }
+  return body;
+}
+
+// ------------------------------------------------------------ model effort ceilings
+//
+// Not every model accepts every level. A request that asks for more than a model takes is
+// brought down to what it takes: statically (xhigh is only sent to models known to accept it),
+// and by what the upstream itself says (`isEffortRejection` -> `lowerEffort` -> `capEffort`).
+
+const EFFORT_ORDER = Object.freeze(["minimal", "low", "medium", "high", "xhigh"]);
+const effortRank = (effort) => EFFORT_ORDER.indexOf(effort);
+
+/** The next level down, or "none" when there is nothing lower (the control itself is unsupported). */
+export function lowerEffort(effort) {
+  const rank = effortRank(effort);
+  if (rank <= 1) return "none";
+  return EFFORT_ORDER[rank - 1];
+}
+
+/**
+ * True when an upstream 400 complains about the reasoning effort VALUE (or the field itself):
+ * "reasoning_effort must be one of low, medium, high", "Unsupported value: 'xhigh'" ...
+ */
+export function isEffortRejection(message) {
+  const text = String(message ?? "");
+  if (!/reasoning[_.\s-]?effort|\beffort\b|\bxhigh\b|reasoning\.effort/i.test(text)) return false;
+  return /invalid|unsupported|not supported|not support|must be one of|unknown|unrecognized|unrecognised|not allowed|supported values|expected one of|enum|does not support/i.test(text);
+}
+
+/**
+ * Bring the request's effort down to `ceiling` ("low" | "medium" | "high"), or remove the
+ * reasoning control altogether for "none". A request already at or below the ceiling is
+ * returned untouched. Works in the client's own protocol, like `withEffort`.
+ */
+export function capEffort(body, clientProtocol, ceiling, target = null) {
+  if (!isObject(body) || !ceiling) return body;
+  if (ceiling === "none") return withoutReasoning(body);
+  if (effortRank(ceiling) < 0) return body;
+  const asked = readReasoning(body, clientProtocol);
+  if (!asked) return body;
+  const effort = asked.effort ?? effortFromBudget(asked.budget);
+  if (!(effortRank(effort) > effortRank(ceiling))) return body;
+
+  if (clientProtocol === "openai-chat") {
+    const { reasoning, ...rest } = body;
+    return { ...rest, reasoning_effort: ceiling };
+  }
+  if (clientProtocol === "openai-responses") {
+    return { ...body, reasoning: { ...(isObject(body.reasoning) ? body.reasoning : {}), effort: ceiling } };
+  }
+  const budget = EFFORT_BUDGET[ceiling];
+  if (clientProtocol === "gemini") {
+    const key = body.generation_config && !body.generationConfig ? "generation_config" : "generationConfig";
+    const { thinkingConfig, thinking_config, ...config } = isObject(body[key]) ? body[key] : {};
+    return { ...body, [key]: { ...config, thinkingConfig: { thinkingBudget: budget } } };
+  }
+  if (clientProtocol === "anthropic") {
+    const thinking = anthropicThinking({ effort: ceiling, budget }, body.max_tokens);
+    return thinking ? { ...body, thinking } : body;
+  }
+  return body;
+}
+
+/**
+ * A request that goes to an OpenAI-style endpoint WITHOUT translation is sent as it is, so an
+ * "xhigh" would reach a model that only takes up to "high". The bridges already lower it
+ * (`wireEffort`); this does the same for the native passthrough.
+ */
+export function clampWireEffort(body, clientProtocol, target = null) {
+  if (!isObject(body)) return body;
+  if (clientProtocol === "openai-chat" && body.reasoning_effort === "xhigh") {
+    const effort = wireEffort("xhigh", target);
+    return effort === "xhigh" ? body : { ...body, reasoning_effort: effort };
+  }
+  if (clientProtocol === "openai-responses" && body.reasoning?.effort === "xhigh") {
+    const effort = wireEffort("xhigh", target);
+    return effort === "xhigh" ? body : { ...body, reasoning: { ...body.reasoning, effort } };
   }
   return body;
 }

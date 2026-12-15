@@ -19,7 +19,7 @@ import { probeTargetHealth, PROBE_TIMEOUT_MS } from "./health-checks.js";
 import { FAILURE_SCOPE, RouteSession, SessionStore, parseRetryAfterMs, withFallback } from "./router.js";
 import { screenForOutOfCredits } from "./upstream-screen.js";
 import { clientProtocol, buildUpstreamRequest, readJsonBody, isGeminiStream } from "./adapters.js";
-import { withoutReasoning, withDefaultGeminiThinking, withRequestedEffort, effortLabel } from "./bridge-reasoning.js";
+import { withoutReasoning, withDefaultGeminiThinking, withRequestedEffort, effortLabel, capEffort, clampWireEffort, lowerEffort, isEffortRejection } from "./bridge-reasoning.js";
 import { PROVIDERS } from "./providers/catalog.js";
 import { createApi } from "./api.js";
 import { createSseUsageTap, createJsonUsageTap, tapBytes, tapEvents, usageFrom } from "./usage.js";
@@ -418,6 +418,25 @@ if (gateway.paused) {
 
 /** The model effort chosen in the Control Panel (see src/effort-state.js). Default: medium. */
 const effortState = new EffortState({ file: config.effortStateFile });
+
+/**
+ * The highest effort a model really accepted, learned from its own 400 answers ("reasoning_effort
+ * must be one of low, medium, high"). Kept in memory for a while so the next requests start at
+ * the level the model takes instead of failing once each; it is re-probed after the TTL.
+ */
+const EFFORT_CEILING_TTL_MS = 30 * 60 * 1000;
+const effortCeilings = new Map();
+const effortCeilingKey = (target) => `${String(target?.provider ?? "").toLowerCase()}\u0000${String(target?.model ?? "")}`;
+function getEffortCeiling(key) {
+  const entry = effortCeilings.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.at > EFFORT_CEILING_TTL_MS) { effortCeilings.delete(key); return null; }
+  return entry.level;
+}
+function setEffortCeiling(key, level) {
+  effortCeilings.set(key, { level, at: Date.now() });
+  while (effortCeilings.size > 500) effortCeilings.delete(effortCeilings.keys().next().value);
+}
 
 function respondPaused(res) {
   const snap = gateway.snapshot();
@@ -1220,14 +1239,26 @@ async function proxy(req, res, protocol, pathname) {
         // provider/model/key was called a moment ago (or by an earlier request).
         // The effort this attempt will carry, for its log card. Computed the same way as the
         // request body below; a failure here only means no tag.
-        let attemptEffort = null;
-        try {
-          const reasons = (capabilityLookup(target)?.capabilities ?? []).includes("reasoning");
-          attemptEffort = effortLabel(
-            withDefaultGeminiThinking(reasons ? withRequestedEffort(body, protocol, effortState.effort, target) : withoutReasoning(body), protocol, target),
-            protocol, target, upstreamProtocol
+        // The request's own effort wins over the panel's; the panel effort is the fallback. An
+        // effort the model is known not to take (a ceiling learned from its 400s, or xhigh on a
+        // model that does not accept it) is brought down to what it takes.
+        let declaresReasoning = false;
+        try { declaresReasoning = (capabilityLookup(target)?.capabilities ?? []).includes("reasoning"); } catch { declaresReasoning = false; }
+        const ceilingKey = effortCeilingKey(target);
+        let ceiling = getEffortCeiling(ceilingKey);
+        const reasoningBody = () => {
+          let out = withDefaultGeminiThinking(
+            declaresReasoning ? withRequestedEffort(body, protocol, effortState.effort, target) : withoutReasoning(body),
+            protocol, target
           );
-        } catch { attemptEffort = null; }
+          if (declaresReasoning) {
+            if (ceiling) out = capEffort(out, protocol, ceiling, target);
+            if (!translated) out = clampWireEffort(out, protocol, target);
+          }
+          return out;
+        };
+        let attemptEffort = null;
+        try { attemptEffort = effortLabel(reasoningBody(), protocol, target, upstreamProtocol); } catch { attemptEffort = null; }
         const attemptId = startAttemptEvent(liveSeq, {
           effort: attemptEffort,
           phase: phase ?? null,
@@ -1270,7 +1301,8 @@ async function proxy(req, res, protocol, pathname) {
             completedAt,
             latencyMs: completedAt - attemptStartedAt,
             errorMessage,
-            streaming
+            streaming,
+            effort: attemptEffort
           });
           progressRequest(liveSeq, { attempts, inflight: null });
         };
@@ -1284,21 +1316,40 @@ async function proxy(req, res, protocol, pathname) {
           // model declares `reasoning`; a model that does not reason rejects the field, so it is
           // stripped for every other target, on a native passthrough as well as a bridged call
           // (the request is otherwise unchanged).
-          const declaresReasoning = (capabilityLookup(target)?.capabilities ?? []).includes("reasoning");
-          const bridgeBody = withDefaultGeminiThinking(declaresReasoning ? withRequestedEffort(body, protocol, effortState.effort, target) : withoutReasoning(body), protocol, target);
-          const request = !translated
-            ? buildUpstreamRequest(target, protocol, bridgeBody, req.headers, { stream: wantsStream })
-            : bridgeKind === "codex"
-              ? buildCodexRequest(target, upstreamProtocol, bridgeBody, req.headers)
-              : bridgeKind === "chat"
-                ? buildChatRequest(target, upstreamProtocol, bridgeBody, req.headers)
-                : bridgeKind === "gemini"
-                  ? buildGeminiBridgeRequest(target, bridgeBody, req.headers, { stream: wantsStream, upstreamProtocol })
-                  : buildBridgeRequest(target, upstreamProtocol, bridgeBody, req.headers);
+          const buildRequest = () => {
+            const bridgeBody = reasoningBody();
+            return !translated
+              ? buildUpstreamRequest(target, protocol, bridgeBody, req.headers, { stream: wantsStream })
+              : bridgeKind === "codex"
+                ? buildCodexRequest(target, upstreamProtocol, bridgeBody, req.headers)
+                : bridgeKind === "chat"
+                  ? buildChatRequest(target, upstreamProtocol, bridgeBody, req.headers)
+                  : bridgeKind === "gemini"
+                    ? buildGeminiBridgeRequest(target, bridgeBody, req.headers, { stream: wantsStream, upstreamProtocol })
+                    : buildBridgeRequest(target, upstreamProtocol, bridgeBody, req.headers);
+          };
+          let request = buildRequest();
           // Redirects are never followed: undici would replay x-api-key to the new
           // host and a 3xx could point at an internal service. A redirect is a
           // failed attempt, so the walk moves on to the next target.
-          const upstream = await fetch(request.url, { ...request.options, redirect: "manual", signal: controller.signal });
+          let upstream = await fetch(request.url, { ...request.options, redirect: "manual", signal: controller.signal });
+          // A 400 that says the model does not take this reasoning effort (e.g. "xhigh" on a model
+          // that stops at "high") is answered on the SAME model with the next lower effort, and the
+          // level it takes is remembered, instead of failing the attempt and falling back.
+          let upstreamErrorText = null;
+          for (let step = 0; step < 4 && upstream.status === 400; step += 1) {
+            upstreamErrorText = await upstream.text();
+            const sentEffort = declaresReasoning ? attemptEffort : null;
+            const lower = sentEffort && isEffortRejection(upstreamErrorText) ? lowerEffort(sentEffort) : null;
+            if (!lower) break;
+            console.warn(`effort: ${target.provider}/${target.model} rejected "${sentEffort}", retrying with "${lower}"`);
+            ceiling = lower;
+            setEffortCeiling(ceilingKey, lower);
+            attemptEffort = lower === "none" ? null : lower;
+            request = buildRequest();
+            upstream = await fetch(request.url, { ...request.options, redirect: "manual", signal: controller.signal });
+            upstreamErrorText = null;
+          }
           if (upstream.status >= 300 && upstream.status < 400) {
             try { await upstream.body?.cancel(); } catch { /* already closed */ }
             const redirect = new Error("Upstream answered with a redirect (HTTP " + upstream.status + "); redirects are not followed");
@@ -1321,7 +1372,7 @@ async function proxy(req, res, protocol, pathname) {
             throw html;
           }
           if (!upstream.ok) {
-            const text = await upstream.text();
+            const text = upstreamErrorText ?? await upstream.text();
             const error = new Error(text.slice(0, 2000) || ("Upstream HTTP " + upstream.status));
             error.status = upstream.status;
             // A rate limit may say how long to wait. The router uses it to cool

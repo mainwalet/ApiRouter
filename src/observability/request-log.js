@@ -457,6 +457,9 @@ export class RequestLog {
       ...(streaming ? { streamStartedAt: completedAt } : {}),
       latencyMs,
       errorMessage: sanitizeMessage(result.errorMessage),
+      // An attempt that had to lower its effort (the model rejected the first one) reports the
+      // level it really ended up with.
+      ...(result.effort !== undefined ? { effort: normalizeEffort(result.effort) } : {}),
       // Only usage the caller reports for THIS attempt id. A failed attempt that
       // reported nothing stays null; it can never inherit another attempt's figures.
       ...normalizeUsage(result)
