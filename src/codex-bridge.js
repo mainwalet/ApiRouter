@@ -1,3 +1,4 @@
+import { DsmlStreamFilter, extractDsmlCalls } from "./dsml-tool-calls.js";
 import { randomUUID } from "node:crypto";
 import { cleanSchemaForGemini, rememberSignature, signatureFor } from "./anthropic-bridge.js";
 import { ensureThoughtSignatures } from "./gemini-signature.js";
@@ -465,10 +466,16 @@ export function openAIJsonToResponses(json, model, ctx = {}) {
   const choice = json?.choices?.[0] ?? {};
   const message = choice.message ?? {};
   const output = [];
-  if (typeof message.content === "string" && message.content) output.push(messageItem(message.content));
+  // A model that wrote its tool call as DSML text gets it turned back into a real call.
+  const dsml = extractDsmlCalls(typeof message.content === "string" ? message.content : "");
+  const content = typeof message.content === "string" ? dsml.text : message.content;
+  if (typeof content === "string" && content) output.push(messageItem(content));
   for (const call of message.tool_calls || []) {
     const name = call.function?.name || "tool";
     output.push(toolCallItem(call.id || newId("call"), name, call.function?.arguments || "{}", custom.has(name)));
+  }
+  for (const call of dsml.calls) {
+    output.push(toolCallItem(newId("call"), call.name, call.args, custom.has(call.name)));
   }
   // A length cut-off and a withheld answer are both incomplete responses; the
   // second must not read as a completed, empty one.
@@ -634,6 +641,17 @@ export async function* streamToResponses(upstreamProtocol, events, model, ctx = 
     output[tool.index] = item;
   };
 
+  // Chat upstreams only: text that is really a DSML tool call is turned back into one.
+  const dsmlFilter = new DsmlStreamFilter();
+  const writeDsmlAware = function* ({ text: shown, calls }) {
+    if (shown) yield* writeText(shown);
+    for (const call of calls) {
+      const tool = yield* startTool(`dsml${nextIndex}`, newId("call"), call.name);
+      yield* toolArgs(tool, JSON.stringify(call.args ?? {}));
+      yield* finishTool(tool);
+    }
+  };
+
   try {
     for await (const data of events) {
       if (data === "[DONE]") { sawDone = true; break; }
@@ -680,7 +698,7 @@ export async function* streamToResponses(upstreamProtocol, events, model, ctx = 
       const choice = chunk.choices?.[0];
       if (!choice) continue;
       const delta = choice.delta || {};
-      if (typeof delta.content === "string" && delta.content) yield* writeText(delta.content);
+      if (typeof delta.content === "string" && delta.content) yield* writeDsmlAware(dsmlFilter.push(delta.content));
 
       for (const call of delta.tool_calls || []) {
         const key = toolCallKey(call, toolKeys);
@@ -703,6 +721,7 @@ export async function* streamToResponses(upstreamProtocol, events, model, ctx = 
     return;
   }
 
+  yield* writeDsmlAware(dsmlFilter.flush());
   yield* closeText();
   for (const tool of tools.values()) yield* finishTool(tool);
 
