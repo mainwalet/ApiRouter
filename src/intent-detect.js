@@ -55,7 +55,7 @@ const UNSUPPORTED_RE = Object.fromEntries(Object.entries(UNSUPPORTED_PHRASES).ma
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
-function textOfContent(content) {
+export function textOfContent(content) {
   if (typeof content === "string") return content;
   const parts = Array.isArray(content) ? content : isObject(content) ? [content] : [];
   return parts

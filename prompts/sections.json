@@ -1,0 +1,253 @@
+{
+ "_doc": "Which parts of prompts/system-prompt.md go into a request. The prompt is split at its #, ## and ### headings (headings inside code fences are ignored). A section with no rule here is core and is always sent, including the safety boundary. A rule matches a heading with `heading` (regex, and `level` 1-3 when given) and sends that section, and the sections below it that have no rule of their own, only when `when` (regex, case-insensitive) matches the recent user messages or the client's tool names. `withChildren` marks a container whose own text is sent only if one of its sections is. `includeIfAnyIncluded` sends a section when any section under a heading matching that regex is sent.",
+ "rules": [
+  {
+   "id": "visualizations",
+   "heading": "^Visualizations$",
+   "when": "chart|graph|\\bplot|diagram|visuali[sz]|dashboard|infographic|histogram|flowchart",
+   "level": 3
+  },
+  {
+   "id": "skills",
+   "heading": "^Using skills$",
+   "when": "\\bskills?\\b|SKILL\\.md|(^|\\s)\\$[a-z][a-z0-9-]+",
+   "level": 1
+  },
+  {
+   "id": "skills",
+   "heading": "^(Host skills|Skills)$",
+   "when": "\\bskills?\\b|SKILL\\.md|(^|\\s)\\$[a-z][a-z0-9-]+",
+   "level": 2
+  },
+  {
+   "id": "plugins",
+   "heading": "^Plugins and Apps$",
+   "when": "plugin|connector|integration|\\bapps?\\b|slack|gmail|e-?mail|calendar|google|\\bdrive\\b|notion|github|linear|jira",
+   "level": 1
+  },
+  {
+   "id": "automations",
+   "heading": "^Automations$",
+   "when": "automation|automate|schedul|remind|recurring|\\bcron\\b|every (day|week|morning|hour|month)|\\bdaily\\b|\\bweekly\\b|\\balerts?\\b|\\bmonitor",
+   "level": 3
+  },
+  {
+   "id": "git",
+   "heading": "^Git$",
+   "when": "\\bgit\\b|commit|branch|pull request|\\bPRs?\\b|merge|rebase|\\bpush\\b|\\bdiff\\b|worktree|checkout|stash|github",
+   "level": 3
+  },
+  {
+   "id": "tools-root",
+   "heading": "^Tools$",
+   "withChildren": true,
+   "when": "(?!)",
+   "level": 1
+  },
+  {
+   "id": "ns-functions",
+   "heading": "^Namespace: functions$",
+   "withChildren": true,
+   "when": "code|coding|\\bbugs?\\b|\\bfix(es|ed)?\\b|errors?|exception|stack ?trace|debug|refactor|function|\\bclass\\b|method|\\bapi\\b|endpoint|script|compile|\\bbuild|install|\\bnpm\\b|\\bpip\\b|\\bnode|python|javascript|typescript|\\bjava\\b|\\brust\\b|golang|\\bsql\\b|regex|\\btests?\\b|\\brepo(sitory)?\\b|\\bfiles?\\b|folders?|director(y|ies)|terminal|command|\\bshell\\b|\\bbash\\b|\\brun\\b|deploy|\\bserver\\b|docker|config|dependenc|package|module|\\.(js|ts|py|jsx|tsx|json|md|sh|ya?ml|html|css|go|rs|java|cpp)\\b|exec_command|apply_patch|\\bclone\\b|\\bpush\\b|\\bcommit\\b|readme|\\.env\\b|\\bpatch\\b|lint|\\bgit\\b|ফাইল|কোড",
+   "level": 2
+  },
+  {
+   "id": "ns-tools",
+   "heading": "^Namespace: tools$",
+   "withChildren": true,
+   "when": "code|coding|\\bbugs?\\b|\\bfix(es|ed)?\\b|errors?|exception|stack ?trace|debug|refactor|function|\\bclass\\b|method|\\bapi\\b|endpoint|script|compile|\\bbuild|install|\\bnpm\\b|\\bpip\\b|\\bnode|python|javascript|typescript|\\bjava\\b|\\brust\\b|golang|\\bsql\\b|regex|\\btests?\\b|\\brepo(sitory)?\\b|\\bfiles?\\b|folders?|director(y|ies)|terminal|command|\\bshell\\b|\\bbash\\b|\\brun\\b|deploy|\\bserver\\b|docker|config|dependenc|package|module|\\.(js|ts|py|jsx|tsx|json|md|sh|ya?ml|html|css|go|rs|java|cpp)\\b|exec_command|apply_patch|\\bclone\\b|\\bpush\\b|\\bcommit\\b|readme|\\.env\\b|\\bpatch\\b|lint|\\bgit\\b|ফাইল|কোড|screenshot|\\bimage file",
+   "level": 2
+  },
+  {
+   "id": "clock",
+   "heading": "^Namespace: clock$",
+   "withChildren": true,
+   "when": "\\b(time|date|today|tomorrow|yesterday|now|sleep|timers?|deadline|clock|timezone|time zone)\\b",
+   "level": 2
+  },
+  {
+   "id": "collaboration",
+   "heading": "^Namespace: collaboration$",
+   "withChildren": true,
+   "when": "sub-?agents?|\\bagents?\\b|parallel|delegate|spawn|multi-?agent|orchestrat",
+   "level": 2
+  },
+  {
+   "id": "cua",
+   "heading": "^Namespace: mcp__cua_repl$",
+   "withChildren": true,
+   "when": "computer use|screen(shot)?|\\bclick|cursor|\\bmouse\\b|keyboard|desktop|\\bGUI\\b|\\bwindow|browser automation|\\bcua\\b",
+   "level": 2
+  },
+  {
+   "id": "mcp-types",
+   "heading": "^Shared MCP types$",
+   "includeIfAnyIncluded": "^Namespace: mcp__",
+   "level": 2
+  },
+  {
+   "id": "goals",
+   "heading": "^Namespace: goals$",
+   "withChildren": true,
+   "when": "\\bgoals?\\b|objective|milestone",
+   "level": 2
+  },
+  {
+   "id": "image-gen",
+   "heading": "^Namespace: image_gen$",
+   "withChildren": true,
+   "when": "image|picture|photo|\\blogo|\\bicon|illustrat|\\bdraw|banner|poster|wallpaper|sketch|artwork|\\bart\\b|avatar|thumbnail|ছবি",
+   "level": 2
+  },
+  {
+   "id": "artifact",
+   "heading": "^Namespace: mcp__artifact_session$",
+   "withChildren": true,
+   "when": "artifact|\\bslides?\\b|\\bdeck\\b|presentation|pptx|spreadsheet|xlsx|docx|\\bpdf\\b|\\breport\\b|canvas|powerpoint",
+   "level": 2
+  },
+  {
+   "id": "codex-app-latex",
+   "heading": "^mcp__codex_app__.*latex",
+   "when": "latex|\\btex\\b|compile",
+   "level": 3
+  },
+  {
+   "id": "codex-app-pr",
+   "heading": "^mcp__codex_app__(attach_pull_request|read_pull_request_check_diagnostics)$",
+   "when": "pull request|\\bPRs?\\b|\\bCI\\b|(failing|failed|ci) (checks?|runs?)|check (run|failure)s?|diagnostic",
+   "level": 3
+  },
+  {
+   "id": "ns-codex-app",
+   "heading": "^Namespace: mcp__codex_app$",
+   "withChildren": true,
+   "when": "\\bcodex\\b|\\bthreads?\\b|sidebar|worktree|hand ?off|attachment|usage limit|voice call|workspace dependenc",
+   "level": 2
+  },
+  {
+   "id": "apps-automations",
+   "heading": "^mcp__codex_apps__automations_",
+   "when": "automation|automate|schedul|remind|recurring|\\bcron\\b|every (day|week|morning|hour|month)|\\bdaily\\b|\\bweekly\\b|\\balerts?\\b|\\bmonitor",
+   "level": 3
+  },
+  {
+   "id": "apps-chatgpt-space",
+   "heading": "^mcp__codex_apps__chatgpt_space_",
+   "when": "chatgpt space|\\bspaces?\\b|\\bpages?\\b|template|\\bslides?\\b|presentation",
+   "level": 3
+  },
+  {
+   "id": "apps-document",
+   "heading": "^mcp__codex_apps__codex_document",
+   "when": "document|docx|\\bdoc\\b|\\bword\\b",
+   "level": 3
+  },
+  {
+   "id": "apps-gmail",
+   "heading": "^mcp__codex_apps__gmail_",
+   "when": "gmail|e-?mail|inbox|\\bdraft|\\bmail\\b",
+   "level": 3
+  },
+  {
+   "id": "apps-calendar",
+   "heading": "^mcp__codex_apps__google_calendar_",
+   "when": "calendar|meeting|\\bevents?\\b|schedul|availability|invite|appointment",
+   "level": 3
+  },
+  {
+   "id": "apps-contacts",
+   "heading": "^mcp__codex_apps__google_contacts_",
+   "when": "contacts?|phone number|address book",
+   "level": 3
+  },
+  {
+   "id": "apps-drive",
+   "heading": "^mcp__codex_apps__google_drive_",
+   "when": "google drive|\\bdrive\\b|google docs?|google sheets?|google slides|spreadsheet|\\bsheets?\\b|\\bslides?\\b|presentation|folder",
+   "level": 3
+  },
+  {
+   "id": "apps-slack",
+   "heading": "^mcp__codex_apps__slack_",
+   "when": "slack|channel|\\bdms?\\b|huddle",
+   "level": 3
+  },
+  {
+   "id": "apps-sites",
+   "heading": "^mcp__codex_apps__sites_",
+   "when": "\\bsites?\\b|website|web page|landing page|publish|hosting|domain",
+   "level": 3
+  },
+  {
+   "id": "apps-pets",
+   "heading": "^mcp__codex_apps__pets_",
+   "when": "\\bpets?\\b|sprite|adopt",
+   "level": 3
+  },
+  {
+   "id": "apps-plugin-mgmt",
+   "heading": "^mcp__codex_apps__plugin_management_",
+   "when": "plugin|uninstall app|app permission|install app",
+   "level": 3
+  },
+  {
+   "id": "apps-safety",
+   "heading": "^mcp__codex_apps__safety_settings_",
+   "when": "parental|family|safety setting|\\bteen|child account",
+   "level": 3
+  },
+  {
+   "id": "apps-hotline",
+   "heading": "^mcp__codex_apps__hotline_",
+   "when": "hotline|crisis|suicid|self.?harm|emergency|helpline",
+   "level": 3
+  },
+  {
+   "id": "apps-openai-platform",
+   "heading": "^mcp__codex_apps__openai_platform_",
+   "when": "api key|openai (platform|dashboard)|dashboard",
+   "level": 3
+  },
+  {
+   "id": "apps-video",
+   "heading": "^mcp__codex_apps__video_",
+   "when": "video|\\bclip\\b|movie|animation|\\bmp4\\b",
+   "level": 3
+  },
+  {
+   "id": "apps-writing",
+   "heading": "^mcp__codex_apps__writing_",
+   "when": "writing|essay|\\bdraft\\b|\\bblog|article|story|rewrite|proofread|grammar",
+   "level": 3
+  },
+  {
+   "id": "ns-codex-apps",
+   "heading": "^Namespace: mcp__codex_apps$",
+   "withChildren": true,
+   "when": "(?!)",
+   "level": 2
+  },
+  {
+   "id": "node-repl",
+   "heading": "^Namespace: mcp__node_repl$",
+   "withChildren": true,
+   "when": "\\bnode\\b|javascript|\\bjs\\b|typescript|\\bnpm\\b|\\brepl\\b",
+   "level": 2
+  },
+  {
+   "id": "message-user",
+   "heading": "^Namespace: message_user$",
+   "withChildren": true,
+   "when": "plan mode",
+   "level": 2
+  },
+  {
+   "id": "web",
+   "heading": "^Namespace: web$",
+   "withChildren": true,
+   "when": "web search|search (the )?(web|internet|online)|search for|google (it|for|search)|look ?up|browse|\\bweb\\b|internet|online|latest|\\bnews\\b|current|today|recent|\\bprice|weather|\\bscore|release|\\bversion|\\bdocs?\\b|documentation|https?:|www\\.|\\.(com|org|io|net)\\b|who is|what is|when did|trend|2025|2026|\\bcite\\b|\\bsources?\\b|paper|arxiv|wikipedia|official",
+   "level": 2
+  }
+ ]
+}

@@ -263,7 +263,9 @@ export function createCustomPlayground({
   timeoutMs = 120_000,
   maxBodyBytes = 10 * 1024 * 1024,
   allowPrivateHosts = false,
-  isPaused = () => false
+  isPaused = () => false,
+  // (protocol, request) => void. Adds the gateway's system prompt to the request in place.
+  applySystemPrompt = () => {}
 } = {}) {
   const lookup = guardedLookup(allowPrivateHosts);
 
@@ -284,6 +286,7 @@ export function createCustomPlayground({
 
     let upstream;
     try {
+      applySystemPrompt(spec.protocol, spec.request);
       upstream = buildCustomUpstream(spec);
     } catch (error) {
       return sendError(res, 400, "invalid_request_error", scrub(error.message, spec.apiKey));

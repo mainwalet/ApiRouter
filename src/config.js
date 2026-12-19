@@ -199,6 +199,8 @@ export function loadConfig(env = process.env) {
     // SYSTEM_PROMPT=off disables it, SYSTEM_PROMPT_FILE replaces the built-in text.
     systemPromptEnabled: !["off", "0", "false", "no"].includes(String(env.SYSTEM_PROMPT ?? "").trim().toLowerCase()),
     systemPromptFile: String(env.SYSTEM_PROMPT_FILE || "").trim(),
+    // Send only the prompt sections each request needs. SYSTEM_PROMPT_DYNAMIC=off sends the whole prompt.
+    systemPromptDynamic: ![ "off", "0", "false", "no" ].includes(String(env.SYSTEM_PROMPT_DYNAMIC ?? "").trim().toLowerCase()),
     maxBodyBytes: readNumber(env, "MAX_REQUEST_BODY_BYTES", 10 * 1024 * 1024, { min: 1, max: 100 * 1024 * 1024, expected: "an integer from 1 to 104857600" }),
     // The Fallback Chain: the single source of truth for routing order, plus
     // the selected operating mode. Written by the control panel.
