@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "7f934c16-9fe3-4dd7-ae81-29039e7e001d",
-  "updatedAt": "2026-12-13T10:06:04.252Z",
+  "revision": "81882cc1-ebb7-4a3a-bb9f-6147cc2466ea",
+  "updatedAt": "2026-12-20T10:06:27.322Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -716,6 +716,28 @@
       "version": 1,
       "createdAt": 1797148895948,
       "updatedAt": 1797148895948
+    },
+    {
+      "id": "mc_1bd0311a4a3d92d7",
+      "provider": "agentrouter",
+      "model": "deepseek-v4.1-flash",
+      "displayName": "deepseek-v4.1-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797761187321,
+      "updatedAt": 1797761187321
     }
   ]
 }
