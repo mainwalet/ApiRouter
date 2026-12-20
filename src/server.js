@@ -1372,9 +1372,14 @@ async function proxy(req, res, protocol, pathname) {
           // Treat it as a failed attempt so the walk moves on to the next target.
           if (upstream.ok && /text\/html/i.test(upstream.headers?.get?.("content-type") ?? "")) {
             try { await upstream.body?.cancel(); } catch { /* already closed */ }
+            // Which caller identity went upstream is the first thing to check: a request that came
+            // from a real client carries that client's own User-Agent, one that came from the
+            // Control Panel or a health probe carries none (Node's default).
+            const sentAgent = String(request.options?.headers?.["user-agent"] ?? "").replace(/[^\x20-\x7e]/g, "").slice(0, 80);
             const html = new Error(
               "Blocked by " + target.provider + ": it answered HTTP " + upstream.status + " with an HTML page instead of an API response. " +
-              "This is a firewall/WAF challenge (many providers only accept requests from their approved clients) or a wrong base URL."
+              "This is a firewall/WAF challenge (many providers only accept requests from their approved clients) or a wrong base URL. " +
+              "The request was sent with User-Agent: " + (sentAgent || "none set (Node default)") + "."
             );
             html.status = 502;
             html.retryable = true;

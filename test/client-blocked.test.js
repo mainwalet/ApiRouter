@@ -53,6 +53,27 @@ test("an HTML 200 blocks the whole provider briefly and the next provider answer
   }
 });
 
+test("the failure names the User-Agent of the real client it forwarded", async () => {
+  const blocked = await startMockUpstream(html);
+  const router = await startRouter({
+    AGENTROUTER_API_KEYS: "k0",
+    AGENTROUTER_MODELS: "model-a",
+    AGENTROUTER_BASE_URL: blocked.baseUrl
+  });
+  try {
+    const response = await router.request("/v1/chat/completions", {
+      ...chat(),
+      headers: { "content-type": "application/json", "user-agent": "my-client/1.2" }
+    });
+    const text = await response.text();
+    assert.match(text, /User-Agent: my-client\/1\.2/);
+    assert.equal(blocked.requests.find((r) => r.method === "POST").headers["user-agent"], "my-client/1.2");
+  } finally {
+    await router.close();
+    await blocked.close();
+  }
+});
+
 test("when every provider is blocked the failure says so", async () => {
   const blocked = await startMockUpstream(html);
   const router = await startRouter({
@@ -66,6 +87,7 @@ test("when every provider is blocked the failure says so", async () => {
     const text = await response.text();
     assert.match(text, /Blocked by agentrouter/i);
     assert.match(text, /HTML page/i);
+    assert.match(text, /sent with User-Agent: \S+/i, "the caller identity that went upstream is named");
     assert.equal(posts(blocked), 1);
   } finally {
     await router.close();
