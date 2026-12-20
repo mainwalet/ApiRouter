@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "de29342f-0e0b-40ff-8a5b-92d6bf2b9b6b",
-  "updatedAt": "2026-12-20T14:05:46.752Z",
+  "revision": "460e00bc-79ec-481d-96f1-d7b0b49ab39b",
+  "updatedAt": "2026-12-20T14:44:05.686Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -782,6 +782,28 @@
       "version": 1,
       "createdAt": 1797773911352,
       "updatedAt": 1797773911352
+    },
+    {
+      "id": "mc_0db820a5102589c9",
+      "provider": "custom-openllm",
+      "model": "openllm/fusion",
+      "displayName": "openllm/fusion",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797777845686,
+      "updatedAt": 1797777845686
     }
   ]
 }
