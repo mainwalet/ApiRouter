@@ -14,8 +14,11 @@ export function getOneProvider({ signal } = {}) {
  * `cooldowns` is a partial `{ "model::text:0": 60000, "model::text:1": null }`:
  * milliseconds set that key's cooldown (it cools that long the moment it is
  * called), null removes it, and a key left out is unchanged.
+ *
+ * `failureCooldownMs` is how long a key with no cooldown of its own rests after
+ * a failed call (the gateway default is 10 seconds).
  */
-export function setOneProvider({ enabled, provider, models, cooldowns } = {}) {
+export function setOneProvider({ enabled, provider, models, cooldowns, failureCooldownMs } = {}) {
   const body = {};
   if (typeof enabled === "boolean") body.enabled = enabled;
   if (provider !== undefined && models !== undefined) {
@@ -23,6 +26,7 @@ export function setOneProvider({ enabled, provider, models, cooldowns } = {}) {
     body.models = models;
   }
   if (cooldowns !== undefined) body.cooldowns = cooldowns;
+  if (failureCooldownMs !== undefined) body.failureCooldownMs = failureCooldownMs;
   return apiRequest("/api/one-model", { method: "PUT", body });
 }
 

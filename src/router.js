@@ -125,11 +125,12 @@ const MODEL_UNAVAILABLE_COOLDOWN_MS = 60 * 1000;
 // Gemini statuses that hit every key of a model alike (overloaded / loop / timeout).
 const MODEL_WIDE_GEMINI_STATUSES = new Set([503, 508, 408]);
 
-// A 408 is a timeout (this router's own, or an upstream's). It says the call was
-// slow right now, not that the provider is down, so cool the target down
-// briefly instead of for the full 12 minute default. Otherwise one slow network
-// moment puts every provider and model into cooldown at once.
-const TIMEOUT_COOLDOWN_MS = 60 * 1000;
+// A 408 is a timeout (this router's own "Upstream request timed out", or an
+// upstream's). It says the call was slow right now, not that the provider is
+// down, so only that model (its key + model target) rests, for 10 seconds,
+// instead of the full 12 minute default. Otherwise one slow network moment puts
+// every provider and model into cooldown at once.
+export const TIMEOUT_COOLDOWN_MS = 10 * 1000;
 
 // A 400 from upstream puts that model on a fixed 8 minute cooldown, so the
 // router stops sending it requests it keeps rejecting and falls through to the
@@ -546,7 +547,8 @@ export async function withFallback(
             if (sibling.provider !== target.provider || sibling.model !== target.model) continue;
             if (attempted.has(health.key(sibling))) continue;
             modelWideSkip.add(health.key(sibling));
-            health.markFailure(sibling, status, { cooldownMs: MODEL_UNAVAILABLE_COOLDOWN_MS, reason });
+            // A timeout rests the model for the timeout cooldown; 503 / 508 keep the longer one.
+            health.markFailure(sibling, status, { cooldownMs: status === 408 ? TIMEOUT_COOLDOWN_MS : MODEL_UNAVAILABLE_COOLDOWN_MS, reason });
           }
         }
         continue;

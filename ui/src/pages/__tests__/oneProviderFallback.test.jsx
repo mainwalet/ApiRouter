@@ -6,7 +6,9 @@ vi.mock("../../context/ToastContext.jsx", () => ({ useToast: () => ({ success() 
 vi.mock("../../context/ConnectionContext.jsx", () => ({ useConnection: () => ({ generation: 0 }) }));
 
 import { useApi } from "../../hooks/useApi.js";
-import OneProviderFallback, { parseCooldownMinutes } from "../OneProviderFallback.jsx";
+import OneProviderFallback, {
+  parseCooldownMinutes, parseFailureSeconds, describeFailureCooldown, DEFAULT_FAILURE_COOLDOWN_MS
+} from "../OneProviderFallback.jsx";
 
 const candidate = (provider, model, extra = {}) => ({
   provider, model, pools: ["text"], keyCount: 2, disabled: false, selected: false, rank: null, ...extra
@@ -115,7 +117,7 @@ describe("One Provider Fallback page", () => {
     expect(markup).toContain("Models in order");
     expect(markup).toContain("Back to model 1");
     expect(markup).toContain("Same cooldown for every key (minutes)");
-    expect(markup).toContain("only a key whose call fails (any error) cools, for 5 minutes");
+    expect(markup).toContain("only a key whose call fails (any error) cools, for 10 seconds");
     expect(markup).toContain("a different value per key");
     expect(markup).toContain("keeps going until a key answers");
   });
@@ -153,5 +155,41 @@ describe("parseCooldownMinutes", () => {
     for (const bad of ["abc", "-5", "1e3", "1441", "6 0", "1.234", "1,5"]) {
       expect(parseCooldownMinutes(bad)).toBeUndefined();
     }
+  });
+});
+
+describe("failure cooldown setting", () => {
+  it("defaults to 10 seconds and parses seconds", () => {
+    expect(DEFAULT_FAILURE_COOLDOWN_MS).toBe(10_000);
+    expect(parseFailureSeconds("")).toBe(10_000);
+    expect(parseFailureSeconds("30")).toBe(30_000);
+    expect(parseFailureSeconds("0.5")).toBe(500);
+    expect(parseFailureSeconds("86400")).toBe(86_400_000);
+  });
+
+  it("rejects text, too little and too much", () => {
+    for (const bad of ["abc", "-1", "1.25", "0", "0.05", "86401", "1e3"]) {
+      expect(parseFailureSeconds(bad)).toBeUndefined();
+    }
+  });
+
+  it("describes the time in seconds or whole minutes", () => {
+    expect(describeFailureCooldown(10_000)).toBe("10 seconds");
+    expect(describeFailureCooldown(1_000)).toBe("1 second");
+    expect(describeFailureCooldown(90_000)).toBe("90 seconds");
+    expect(describeFailureCooldown(120_000)).toBe("2 minutes");
+  });
+
+  it("shows the saved value in an editable field, 10 seconds when the gateway sent none", () => {
+    const markup = render(base);
+    expect(markup).toContain("When a key fails, rest it for:");
+    expect(markup).toContain('aria-label="Seconds a key rests after a failed call');
+    expect(markup).toContain('value="10"');
+  });
+
+  it("follows the value the gateway saved, in the page's text too", () => {
+    const markup = render({ ...base, failureCooldownMs: 45_000 });
+    expect(markup).toContain('value="45"');
+    expect(markup).toContain("cools, for 45 seconds");
   });
 });

@@ -1596,6 +1596,7 @@ async function proxy(req, res, protocol, pathname) {
         pacer: keyPacer,
         models: oneModel.models,
         cooldownFor: (target) => oneModelStore.cooldownFor(target),
+        failureCooldownMs: () => oneModelStore.failureCooldownMs,
         health: healthRegistry,
         checkpoint: oneModelCheckpoint,
         onSkip: (target, { phase, reason }) => {

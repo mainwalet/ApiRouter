@@ -387,6 +387,8 @@ export function createApi({
       generatedAt: new Date(now).toISOString(),
       enabled: state.enabled,
       provider: state.provider || null,
+      // How long a key with no cooldown of its own rests after a failure, in ms.
+      failureCooldownMs: state.failureCooldownMs,
       // The chosen models in priority order: the first leads.
       models: state.models,
       // True when requests are really being routed this way right now.
@@ -1413,6 +1415,16 @@ export function createApi({
           cooldowns = body.cooldowns;
         }
 
+        // How long a key with no cooldown of its own rests after a failure.
+        let failureCooldownMs;
+        if (body?.failureCooldownMs !== undefined) {
+          const ms = body.failureCooldownMs;
+          if (!Number.isSafeInteger(ms) || ms < 1 || ms > ONE_MODEL_MAX_COOLDOWN_MS) {
+            return fail(req, res, 400, "failureCooldownMs must be a whole number of milliseconds from 1 to 86400000", "invalid_request");
+          }
+          failureCooldownMs = ms;
+        }
+
         const current = oneModel.get();
         const next = {
           enabled: body?.enabled ?? current.enabled,
@@ -1451,7 +1463,7 @@ export function createApi({
         }
 
         let changed;
-        try { changed = oneModel.set({ ...next, cooldowns }); }
+        try { changed = oneModel.set({ ...next, cooldowns, ...(failureCooldownMs !== undefined ? { failureCooldownMs } : {}) }); }
         catch { return fail(req, res, 500, "Could not save the One Provider Fallback setting", "server_error"); }
         resetAutomaticOrderCache();
         return sendJson(req, res, 200, { ok: true, changed, ...oneModelPayload(Date.now()) });

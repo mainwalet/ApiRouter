@@ -569,8 +569,8 @@ test("a custom cooldown override still wins, per registry and per failure", () =
   assert.equal(registry.get("a:B:key-0").cooldownUntil, 1_042);
 });
 
-test("status-specific cooldowns are unchanged: 400 is 8 minutes, 408 is 1 minute, 413 is 5 minutes", async () => {
-  const cases = [[400, 8 * MIN], [408, 1 * MIN], [413, 5 * MIN], [500, 12 * MIN]];
+test("status-specific cooldowns: 400 is 8 minutes, 408 (timeout) is 10 seconds, 413 is 5 minutes", async () => {
+  const cases = [[400, 8 * MIN], [408, 10 * 1000], [413, 5 * MIN], [500, 12 * MIN]];
   for (const [status, expected] of cases) {
     const health = new HealthRegistry();
     const target = t("solo", `M${status}`);

@@ -21,8 +21,9 @@ import { targetId } from "./health.js";
  *     cooldown (+1%: 1 minute = 1.01 minutes) whether the call succeeds or
  *     fails, and is called again once it is over.
  *   - With NO cooldown set nothing is paced: the key that answered last leads the
- *     next request. Only a key that FAILS (any error) cools, for 5 minutes, and
- *     is passed over until then.
+ *     next request. Only a key that FAILS (any error) cools, for the failure
+ *     cooldown (10 seconds unless the operator changed it), and is passed over
+ *     until then.
  *   - A cooling key is never called. When every key of every model is cooling,
  *     the request waits for the first cooldown to end and tries again, and keeps
  *     doing so with no limit until a key answers, the client goes away, or the
@@ -30,11 +31,11 @@ import { targetId } from "./health.js";
  *     not retried.
  *
  * The operator's pacing cooldown lives in `KeyPacer` (this mode's own rule, gone
- * when the mode is switched off). The 5 minute failure cooldown is recorded in
- * the health registry, so a key that failed is not called by any mode until then.
+ * when the mode is switched off). The failure cooldown is recorded in the health
+ * registry, so a key that failed is not called by any mode until then.
  *
  * The file holds ids, a flag, the model order and per-key cooldown numbers,
- * never credentials.
+ * never credentials. The failure cooldown is saved there too.
  */
 
 // A cooldown is a pacing rule, not a ban: a day is the most it can be set to.
@@ -43,8 +44,9 @@ import { targetId } from "./health.js";
 // window is certainly over when the key is called again.
 export const ONE_MODEL_COOLDOWN_MARGIN = 1.01;
 // A key with NO cooldown set is not paced: it is called again at once after a
-// success. After a failure it cools for this long (any error, any status).
-export const ONE_MODEL_FAILURE_COOLDOWN_MS = 5 * 60 * 1000;
+// success. After a failure it cools for the failure cooldown (any error, any
+// status): this default, unless the operator changed it in the Control Panel.
+export const ONE_MODEL_FAILURE_COOLDOWN_MS = 10 * 1000;
 export const ONE_MODEL_MAX_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -115,6 +117,8 @@ export class OneModelStore {
     this.models = [];
     // "model::keyIndex" -> cooldown ms. A key with no entry has no cooldown.
     this.cooldowns = new Map();
+    // How long a key with no cooldown of its own rests after a failure, in ms.
+    this.failureCooldownMs = ONE_MODEL_FAILURE_COOLDOWN_MS;
     this.listeners = new Set();
     this.load();
   }
@@ -123,6 +127,8 @@ export class OneModelStore {
     if (!this.file) return;
     try {
       const parsed = JSON.parse(fs.readFileSync(this.file, "utf8"));
+      // Saved on its own: it must survive a restart even before a provider is chosen.
+      if (validCooldown(parsed?.failureCooldownMs)) this.failureCooldownMs = parsed.failureCooldownMs;
       const provider = normProvider(parsed?.provider);
       // A file written when only one model could be chosen has `model`, not `models`.
       const models = normModels(Array.isArray(parsed?.models) ? parsed.models : [parsed?.model]);
@@ -147,7 +153,7 @@ export class OneModelStore {
   }
 
   get() {
-    return { enabled: this.enabled, provider: this.provider, models: [...this.models] };
+    return { enabled: this.enabled, provider: this.provider, models: [...this.models], failureCooldownMs: this.failureCooldownMs };
   }
 
   /** Cooldown the operator set on this key, in ms; 0 means none. */
@@ -197,11 +203,12 @@ export class OneModelStore {
    * a list of one). `cooldowns` is a partial { "model::keyIndex": ms | null }:
    * a number sets that key's cooldown, null (or 0) removes it, a key left out is
    * untouched. Choosing a different provider clears every cooldown, and dropping a
-   * model from the list clears that model's. Memory only changes once the write has
+   * model from the list clears that model's. `failureCooldownMs` is how long a key
+   * with no cooldown of its own rests after a failure. Memory only changes once the write has
    * landed, so a failed save leaves the running state as it was. Returns false when
    * nothing changed.
    */
-  set({ enabled = this.enabled, provider = this.provider, models, model, cooldowns = {} } = {}) {
+  set({ enabled = this.enabled, provider = this.provider, models, model, cooldowns = {}, failureCooldownMs = this.failureCooldownMs } = {}) {
     const requestedModels = models !== undefined ? models : (model !== undefined ? [model] : this.models);
     if (models !== undefined && !Array.isArray(models)) throw new Error("models must be a list");
     const nextModels = normModels(requestedModels);
@@ -228,17 +235,22 @@ export class OneModelStore {
       else throw new Error("a cooldown must be a whole number of milliseconds from 1 to 86400000");
     }
 
+    if (!validCooldown(failureCooldownMs)) {
+      throw new Error("the failure cooldown must be a whole number of milliseconds from 1 to 86400000");
+    }
+    const failureChanged = failureCooldownMs !== this.failureCooldownMs;
     const changedKeys = [...new Set([...this.cooldowns.keys(), ...nextCooldowns.keys()])]
       .filter((id) => this.cooldowns.get(id) !== nextCooldowns.get(id));
     const enabledChanged = next.enabled !== this.enabled;
     const selectionChanged = enabledChanged || providerChanged || modelsChanged;
-    if (!selectionChanged && changedKeys.length === 0) return false;
+    if (!selectionChanged && changedKeys.length === 0 && !failureChanged) return false;
 
-    this.persist(next, nextCooldowns);
+    this.persist({ ...next, failureCooldownMs }, nextCooldowns);
     this.enabled = next.enabled;
     this.provider = next.provider;
     this.models = nextModels;
     this.cooldowns = nextCooldowns;
+    this.failureCooldownMs = failureCooldownMs;
 
     const event = {
       ...this.get(),
@@ -386,6 +398,7 @@ export async function withOneModel(
     pacer,
     models = null,
     cooldownFor = () => 0,
+    failureCooldownMs = () => ONE_MODEL_FAILURE_COOLDOWN_MS,
     health = null,
     checkpoint = () => {},
     onSkip = null
@@ -490,10 +503,10 @@ export async function withOneModel(
       if (isRequestFault(status)) blocked.add(id);
 
       // A key with a cooldown set is already cooling for exactly that time, so a
-      // failure adds nothing to it. A key with none cools for 5 minutes after ANY
-      // failure, and is not called again until then: the next request passes it
+      // failure adds nothing to it. A key with none cools for the failure cooldown
+      // (10 seconds unless changed in the Control Panel) after ANY failure, and is not called again until then: the next request passes it
       // over to the next key or model. A success never cools an unpaced key.
-      health?.markFailure(target, status, { cooldownMs: pacing > 0 ? 0 : ONE_MODEL_FAILURE_COOLDOWN_MS });
+      health?.markFailure(target, status, { cooldownMs: pacing > 0 ? 0 : failureCooldownMs() });
       // With nothing to cool the key (no health registry, no pacing cooldown) it
       // would be called again at once: it counts as used for this request.
       if (!health && pacing <= 0) blocked.add(id);

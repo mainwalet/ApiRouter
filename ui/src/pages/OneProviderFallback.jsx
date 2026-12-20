@@ -50,6 +50,76 @@ export function parseCooldownMinutes(text) {
   return ms >= 1 && ms <= 86_400_000 ? ms : undefined;
 }
 
+/** What a failed key rests for until the operator changes it (the gateway's own default). */
+export const DEFAULT_FAILURE_COOLDOWN_MS = 10_000;
+
+/**
+ * Seconds typed for "when a key fails": "" -> the default; 0.5, 10, 90 -> ms;
+ * anything else -> undefined (invalid). From a tenth of a second to a day.
+ */
+export function parseFailureSeconds(text) {
+  const trimmed = String(text ?? "").trim();
+  if (trimmed === "") return DEFAULT_FAILURE_COOLDOWN_MS;
+  if (!/^\d+(\.\d)?$/.test(trimmed)) return undefined;
+  const ms = Math.round(Number(trimmed) * 1000);
+  return ms >= 100 && ms <= 86_400_000 ? ms : undefined;
+}
+
+const secondsOf = (ms) => String(Math.round(ms / 100) / 10);
+
+/** "10 seconds", "1 second", "2 minutes": how long a failed key rests, for the page's text. */
+export function describeFailureCooldown(ms) {
+  if (ms < 60_000 || ms % 60_000 !== 0) {
+    const seconds = secondsOf(ms);
+    return `${seconds} second${seconds === "1" ? "" : "s"}`;
+  }
+  const minutes = ms / 60_000;
+  return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+}
+
+/**
+ * How long a key rests after a failed call, in seconds (the setting for keys
+ * with no cooldown of their own). Saved when the field loses focus or on Enter.
+ */
+function FailureCooldownInput({ savedMs, disabled, onCommit }) {
+  const saved = secondsOf(savedMs);
+  const [text, setText] = useState(saved);
+  const [editing, setEditing] = useState(false);
+  const invalid = parseFailureSeconds(text) === undefined;
+
+  useEffect(() => { if (!editing) setText(saved); }, [saved, editing]);
+
+  const commit = () => {
+    setEditing(false);
+    const ms = parseFailureSeconds(text);
+    if (ms === undefined) { setText(saved); return; }
+    if (ms !== savedMs) onCommit(ms);
+    else setText(saved);
+  };
+
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--sp-1)" }}>
+      <input
+        type="text"
+        inputMode="decimal"
+        className="input mono"
+        style={{ width: 84, textAlign: "right" }}
+        placeholder={secondsOf(DEFAULT_FAILURE_COOLDOWN_MS)}
+        value={text}
+        disabled={disabled}
+        aria-label="Seconds a key rests after a failed call (empty for the default, 10 seconds)"
+        aria-invalid={invalid || undefined}
+        title="Seconds a key with no cooldown of its own is passed over after a failed call. Empty = 10 seconds."
+        onFocus={() => setEditing(true)}
+        onChange={(event) => setText(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+      />
+      <span className="tiny dim">s</span>
+    </span>
+  );
+}
+
 /**
  * One key's cooldown, in minutes. Empty means "no cooldown": the key is never
  * paced. Saved when the field loses focus or Enter is pressed.
@@ -82,7 +152,7 @@ function CooldownInput({ keyRow, disabled, onCommit }) {
         disabled={disabled}
         aria-label={`Cooldown in minutes for ${keyRow.model} key ${keyRow.keyIndex} (empty for none)`}
         aria-invalid={invalid || undefined}
-        title="Minutes this key cools after each call, success or failure (1 = 1.01 minutes). Empty = no cooldown: only a failed call cools it, for 5 minutes."
+        title="Minutes this key cools after each call, success or failure (1 = 1.01 minutes). Empty = no cooldown: only a failed call cools it, for the failure cooldown shown above the table."
         onFocus={() => setEditing(true)}
         onChange={(event) => setText(event.target.value)}
         onBlur={commit}
@@ -120,6 +190,8 @@ export default function OneProviderFallback() {
 
   const candidates = data?.candidates ?? [];
   const providers = useMemo(() => [...new Set(candidates.map((candidate) => candidate.provider))].sort(), [candidates]);
+  const failureMs = data?.failureCooldownMs ?? DEFAULT_FAILURE_COOLDOWN_MS;
+  const failureLabel = describeFailureCooldown(failureMs);
   const savedProvider = data?.provider ?? "";
   const savedModels = data?.models ?? [];
   const chosenProvider = draft?.provider ?? savedProvider;
@@ -210,12 +282,17 @@ export default function OneProviderFallback() {
       : `${keyRow.model} key #${keyRow.keyIndex}: ${minutesOf(ms)} min cooldown`
   );
 
+  const setFailureCooldown = (ms) => apply(
+    { failureCooldownMs: ms },
+    `A failed key now rests ${describeFailureCooldown(ms)}`
+  );
+
   const allMs = parseCooldownMinutes(allText);
   const applyToAll = () => {
     if (allMs === undefined) return;
     apply(
       { cooldowns: Object.fromEntries(keys.map((keyRow) => [keyIdOf(keyRow), allMs])) },
-      allMs === null ? "No cooldown on any key (a failed key cools 5 minutes)" : `Every key: ${minutesOf(allMs)} min cooldown`
+      allMs === null ? `No cooldown on any key (a failed key rests ${failureLabel})` : `Every key: ${minutesOf(allMs)} min cooldown`
     );
   };
 
@@ -478,7 +555,7 @@ export default function OneProviderFallback() {
               <li><strong>Models in order:</strong> model 1's keys are tried first. When every key of model 1 has failed or is cooling, model 2 is tried, then model 3, and so on.</li>
               <li><strong>Back to model 1:</strong> every request starts from model 1 again, so a key that is out of its cooldown is used again at once.</li>
               <li><strong>Same cooldown for every key (minutes):</strong> enter 1, 2, 5 … and Apply. From then on every call, success or failure, puts that key and model into cooldown for that long (1 minute = 1.01 minutes) and it is called again only after it ends. You can also set a different value per key.</li>
-              <li><strong>Empty (none):</strong> nothing is paced. A key that answers is called again for the next request, and only a key whose call fails (any error) cools, for 5 minutes. The next key or model is used meanwhile.</li>
+              <li>{`Empty (none): nothing is paced. A key that answers is called again for the next request, and only a key whose call fails (any error) cools, for ${failureLabel}. The next key or model is used meanwhile. Change that time under Keys ("When a key fails").`}</li>
               <li>If every key of every model has failed or is cooling, the request waits for the first cooldown to end and tries again, and keeps going until a key answers.</li>
               <li>An image request needs a model of this provider declared as vision-capable; otherwise it fails instead of falling back to another provider.</li>
             </ul>
@@ -493,6 +570,13 @@ export default function OneProviderFallback() {
             {savedProvider ? `${providerLabel(savedProvider)} · ${savedModels.length} model${savedModels.length === 1 ? "" : "s"}` : "Turn on a provider to see its keys"}
           </span>
         </div>
+        {data ? (
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", flexWrap: "wrap", marginBottom: "var(--sp-2)" }}>
+            <span className="tiny dim">When a key fails, rest it for:</span>
+            <FailureCooldownInput savedMs={failureMs} disabled={busy} onCommit={setFailureCooldown} />
+            <span className="tiny dim">{`seconds, then it is tried again · applies to keys with no cooldown of their own · default ${describeFailureCooldown(DEFAULT_FAILURE_COOLDOWN_MS)}`}</span>
+          </div>
+        ) : null}
         {canEditKeys ? (
           <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", flexWrap: "wrap", marginBottom: "var(--sp-2)" }}>
             <span className="tiny dim">Same cooldown for every key:</span>
@@ -513,7 +597,7 @@ export default function OneProviderFallback() {
             <button type="button" className="btn btn--sm" onClick={applyToAll} disabled={busy || allMs === undefined}>
               Apply to all
             </button>
-            <span className="tiny dim">1, 2, 5 … minutes, every call (success or fail) · empty = only a failed key cools, 5 minutes</span>
+            <span className="tiny dim">{`1, 2, 5 … minutes, every call (success or fail) · empty = only a failed key cools, ${failureLabel}`}</span>
           </div>
         ) : null}
         <div className="panel">
