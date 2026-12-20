@@ -114,6 +114,7 @@ export function createApi({
   requestLog,
   monitor,
   gateway = null,
+  restartServer = null,
   effortState = null,
   refreshHealth,
   fallbackChain = null,
@@ -814,6 +815,18 @@ export function createApi({
       if (req.method !== "POST") return fail(req, res, 405, "Use POST", "method_not_allowed");
       const snapshot = pathname.endsWith("/shutdown") ? gateway.pause("shut down from Control Panel") : gateway.resume();
       return sendJson(req, res, 200, { ok: true, ...snapshot });
+    }
+
+    // Process restart. Unlike "shutdown" (which only pauses the gateway), this
+    // really restarts the server process: the response is sent first, then the
+    // process stops accepting connections and exits (see restartServer in
+    // src/server.js for how it comes back up).
+    if (pathname === "/api/server/restart") {
+      if (typeof restartServer !== "function") return fail(req, res, 503, "Server restart is not available", "unavailable");
+      if (req.method !== "POST") return fail(req, res, 405, "Use POST", "method_not_allowed");
+      const result = restartServer();
+      if (!result.accepted) return fail(req, res, 409, "A restart is already in progress", "conflict");
+      return sendJson(req, res, 202, { ok: true, restarting: true, mode: result.mode });
     }
 
     // The model effort used for every request that reaches a reasoning model.

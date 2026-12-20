@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { startKeepAlive } from "./keepalive.js";
+import { createRestarter } from "./restart.js";
 import http from "node:http";
 import path from "node:path";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -1969,8 +1970,15 @@ const customModelDiscovery = {
   discover: discoverModels
 };
 
+/** Control Panel "Restart server" (POST /api/server/restart); see src/restart.js. */
+const restarter = createRestarter({
+  stopBackground: () => stopBackgroundWork(),
+  getServer: () => server
+});
+
 const handleApi = createApi({
   config,
+  restartServer: () => restarter.restart(),
   customPlayground,
   customEndpoints,
   customModelDiscovery,
@@ -2242,20 +2250,21 @@ server.on("upgrade", (req, socket, head) => {
   realtimeRoute.handle(req, socket, head).catch(() => { try { socket.destroy(); } catch { /* gone */ } });
 });
 
-process.once("SIGINT", () => {
+/** Stop every background job and the admin streams. Safe to call once, at shutdown. */
+function stopBackgroundWork() {
   monitor.stop();
   stopHealthMonitor();
   stopKeepAlive();
   modelConfig.stopRetry();
   handleApi.closeStreams();
+}
+
+process.once("SIGINT", () => {
+  stopBackgroundWork();
   server.close(() => process.exit(0));
 });
 process.once("SIGTERM", () => {
-  monitor.stop();
-  stopHealthMonitor();
-  stopKeepAlive();
-  modelConfig.stopRetry();
-  handleApi.closeStreams();
+  stopBackgroundWork();
   server.close(() => process.exit(0));
 });
 

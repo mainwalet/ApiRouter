@@ -408,3 +408,18 @@ them in one batch instead of one by one.
 - A Render API key can access everything in your workspace, not just this
   service. Delete it in **Account Settings** → **API Keys** when the deploy is
   finished, and create a new one next time.
+
+## Restarting the server from the Control Panel
+
+The top bar has a **Restart** button (separate from **Shutdown**, which only
+pauses the gateway). It calls `POST /api/server/restart`, which needs the same
+router key as the rest of the admin API.
+
+- On Render, PM2, systemd, Kubernetes and inside Docker the process exits and
+  the host starts it again (exit code 1, so "restart on failure" policies fire).
+  On Render this shows up as a normal restart in the service events.
+- With no supervisor (plain `node src/server.js`) the server starts a fresh copy
+  of itself and exits.
+- Force either behaviour with `RESTART_MODE=exit` or `RESTART_MODE=respawn`.
+
+In-memory state (cooldowns, sessions) resets; saved configuration is kept.

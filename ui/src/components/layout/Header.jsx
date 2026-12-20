@@ -4,6 +4,7 @@ import { useSystemStatus } from "../../context/SystemStatusContext.jsx";
 import { useConnection } from "../../context/ConnectionContext.jsx";
 import { formatRelativeTime } from "../../lib/format.js";
 import { GatewayControl } from "./GatewayControl.jsx";
+import { RestartControl } from "./RestartControl.jsx";
 import { EffortControl } from "./EffortControl.jsx";
 
 /**
@@ -69,6 +70,7 @@ export function Header({ route, onOpenNav, onOpenSettings, theme, onToggleTheme 
 
         <EffortControl />
         <GatewayControl />
+        <RestartControl />
 
         <button
           type="button"
