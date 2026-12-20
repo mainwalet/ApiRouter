@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "0055008b-9b41-4b56-b1ee-4eaabdfe53c9",
-  "updatedAt": "2026-12-20T10:08:34.967Z",
+  "revision": "dca51a47-5a98-4fb8-a9c0-0dc1bbfdd1a9",
+  "updatedAt": "2026-12-20T13:38:31.353Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -738,6 +738,72 @@
       "version": 1,
       "createdAt": 1797761187321,
       "updatedAt": 1797761314967
+    },
+    {
+      "id": "mc_d937aa8c7affb776",
+      "provider": "custom-openllm",
+      "model": "openllm/deepseek-v4.1-flash",
+      "displayName": "openllm/deepseek-v4.1-flash",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797773911352,
+      "updatedAt": 1797773911352
+    },
+    {
+      "id": "mc_38d377731e890ae3",
+      "provider": "custom-openllm",
+      "model": "plus",
+      "displayName": "plus",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797773911352,
+      "updatedAt": 1797773911352
+    },
+    {
+      "id": "mc_abcff73af2a2ac8f",
+      "provider": "custom-openllm",
+      "model": "ultra",
+      "displayName": "ultra",
+      "enabled": true,
+      "capabilities": [
+        "text_input",
+        "text_output",
+        "tool_calling",
+        "image_input",
+        "structured_output",
+        "streaming",
+        "reasoning"
+      ],
+      "protocol": null,
+      "contextLimit": null,
+      "metadata": {},
+      "version": 1,
+      "createdAt": 1797773911352,
+      "updatedAt": 1797773911352
     }
   ]
 }
