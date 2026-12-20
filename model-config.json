@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "460e00bc-79ec-481d-96f1-d7b0b49ab39b",
-  "updatedAt": "2026-12-20T14:44:05.686Z",
+  "revision": "22fd6e19-cfec-49b9-b5f9-e34e58c70a71",
+  "updatedAt": "2026-12-20T21:38:47.540Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -570,27 +570,6 @@
       "version": 1,
       "createdAt": 1794460154315,
       "updatedAt": 1794460333754
-    },
-    {
-      "id": "mc_638f70ab397ec16e",
-      "provider": "custom-apisfreellm",
-      "model": "free-ai",
-      "displayName": "free-ai",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 32000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1795709414482,
-      "updatedAt": 1795710379528
     },
     {
       "id": "mc_6d83f665bd45e2b1",
