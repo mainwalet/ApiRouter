@@ -235,6 +235,7 @@ export function parseRetryAfterMs(value, now = Date.now()) {
 
 /** `markFailure` options for a failed attempt: short cooldowns for transient statuses. */
 function cooldownOptions(status, error = null) {
+  if (error?.errorType === "client_blocked") return { cooldownMs: CLIENT_BLOCKED_COOLDOWN_MS };
   if (status === 400) return { cooldownMs: BAD_REQUEST_COOLDOWN_MS };
   if (status === 413) return { cooldownMs: SIZE_LIMIT_COOLDOWN_MS };
   if (status === 408) return { cooldownMs: TIMEOUT_COOLDOWN_MS };
@@ -254,6 +255,15 @@ function cooldownOptions(status, error = null) {
 
 // Client errors with no dedicated rule: a short per key + model cooldown.
 export const CLIENT_ERROR_COOLDOWN_MS = 60 * 1000;
+
+// A provider whose firewall answered with an HTML page ("client_blocked"). Kept
+// short because the block can depend on which client sent the request, so it
+// must not park the provider for long, but long enough that the next requests
+// skip it instead of each paying for one blocked call per model.
+export const CLIENT_BLOCKED_COOLDOWN_MS = 2 * 60 * 1000;
+
+// Fixed label (never upstream text) shown on the Models page while the provider is skipped.
+const CLIENT_BLOCKED_REASON = "blocked by the provider's firewall (HTML response); skipped for a short while";
 
 // Statuses that say something about the key, the model or the moment rather than
 // about the request. When every target fails with the same OTHER 4xx, that is
@@ -519,7 +529,8 @@ export async function withFallback(
         // Fixed labels only, never upstream text, so nothing sensitive reaches /health.
         ...(kind
           ? { reason: `${status} ${kind} on ${target.model}` }
-          : quotaKind ? { reason: `429 ${quotaKind} quota exhausted on ${target.model}` } : {})
+          : quotaKind ? { reason: `429 ${quotaKind} quota exhausted on ${target.model}` }
+          : error?.errorType === "client_blocked" ? { reason: CLIENT_BLOCKED_REASON } : {})
       });
       if (scope === FAILURE_SCOPE.TARGET) {
         if (isTransientStatus(status) && !quotaKind) {
@@ -545,12 +556,15 @@ export async function withFallback(
       // models sharing it are cooled down too and this request stops burning
       // time on requests that are guaranteed to fail. Model-level failures
       // deliberately do NOT do this.
-      const reason = `${status} on ${target.model} applies to the whole ${scope === FAILURE_SCOPE.PROVIDER ? "provider" : "key"}`;
+      const blocked = error?.errorType === "client_blocked";
+      const reason = blocked
+        ? CLIENT_BLOCKED_REASON
+        : `${status} on ${target.model} applies to the whole ${scope === FAILURE_SCOPE.PROVIDER ? "provider" : "key"}`;
       for (const sibling of allTargets) {
         if (health.key(sibling) === id) continue;
         if (sibling.provider !== target.provider) continue;
         if (scope === FAILURE_SCOPE.KEY && sibling.keyIndex !== target.keyIndex) continue;
-        health.markFailure(sibling, status, { reason });
+        health.markFailure(sibling, status, { reason, ...(blocked ? cooldown : {}) });
       }
     }
   }

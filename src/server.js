@@ -1372,9 +1372,16 @@ async function proxy(req, res, protocol, pathname) {
           // Treat it as a failed attempt so the walk moves on to the next target.
           if (upstream.ok && /text\/html/i.test(upstream.headers?.get?.("content-type") ?? "")) {
             try { await upstream.body?.cancel(); } catch { /* already closed */ }
-            const html = new Error("Upstream returned an HTML page (HTTP " + upstream.status + ") instead of an API response; likely a Cloudflare/WAF challenge or a wrong base URL");
+            const html = new Error(
+              "Blocked by " + target.provider + ": it answered HTTP " + upstream.status + " with an HTML page instead of an API response. " +
+              "This is a firewall/WAF challenge (many providers only accept requests from their approved clients) or a wrong base URL."
+            );
             html.status = 502;
             html.retryable = true;
+            // The block is about this client and provider, not one model or key: skip the provider's
+            // other models for a short while instead of paying one blocked call per model.
+            html.errorType = "client_blocked";
+            html.scope = FAILURE_SCOPE.PROVIDER;
             attempt(false, upstream.status, html.message);
             throw html;
           }
