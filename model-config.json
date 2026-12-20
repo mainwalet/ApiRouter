@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "81882cc1-ebb7-4a3a-bb9f-6147cc2466ea",
-  "updatedAt": "2026-12-20T10:06:27.322Z",
+  "revision": "0055008b-9b41-4b56-b1ee-4eaabdfe53c9",
+  "updatedAt": "2026-12-20T10:08:34.967Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -733,11 +733,11 @@
         "reasoning"
       ],
       "protocol": null,
-      "contextLimit": null,
+      "contextLimit": 1000000,
       "metadata": {},
       "version": 1,
       "createdAt": 1797761187321,
-      "updatedAt": 1797761187321
+      "updatedAt": 1797761314967
     }
   ]
 }
