@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "dca51a47-5a98-4fb8-a9c0-0dc1bbfdd1a9",
-  "updatedAt": "2026-12-20T13:38:31.353Z",
+  "revision": "de29342f-0e0b-40ff-8a5b-92d6bf2b9b6b",
+  "updatedAt": "2026-12-20T14:05:46.752Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -744,28 +744,6 @@
       "provider": "custom-openllm",
       "model": "openllm/deepseek-v4.1-flash",
       "displayName": "openllm/deepseek-v4.1-flash",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": null,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1797773911352,
-      "updatedAt": 1797773911352
-    },
-    {
-      "id": "mc_38d377731e890ae3",
-      "provider": "custom-openllm",
-      "model": "plus",
-      "displayName": "plus",
       "enabled": true,
       "capabilities": [
         "text_input",
