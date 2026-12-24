@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "22fd6e19-cfec-49b9-b5f9-e34e58c70a71",
-  "updatedAt": "2026-12-20T21:38:47.540Z",
+  "revision": "93ff8055-e025-4a4d-9d7f-924ba45e3140",
+  "updatedAt": "2026-12-24T20:15:34.889Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -127,65 +127,6 @@
       "version": 1,
       "createdAt": 1792783248369,
       "updatedAt": 1794461087449
-    },
-    {
-      "id": "mc_6bf0ce4348268a7f",
-      "provider": "cloudflare",
-      "model": "@cf/nvidia/nemotron-3-120b-a12b",
-      "displayName": "@cf/nvidia/nemotron-3-120b-a12b",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 256000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1793302282332,
-      "updatedAt": 1793460989489
-    },
-    {
-      "id": "mc_dae13db85a6e8a26",
-      "provider": "cloudflare",
-      "model": "@cf/qwen/qwen3.8-27b",
-      "displayName": "@cf/qwen/qwen3.8-27b",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input"
-      ],
-      "protocol": null,
-      "contextLimit": 256000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1793302307460,
-      "updatedAt": 1793461002355
-    },
-    {
-      "id": "mc_f9709bb73f633dd5",
-      "provider": "cloudflare",
-      "model": "@cf/zai-org/glm-4.7-flash",
-      "displayName": "@cf/zai-org/glm-4.7-flash",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 131000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1793302315463,
-      "updatedAt": 1793461032181
     },
     {
       "id": "mc_6574cf715a6cd8ed",
