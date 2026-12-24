@@ -1,8 +1,13 @@
 {
   "version": 1,
-  "revision": "8a9420a4-a94e-4981-8a50-60d4cce4b62d",
-  "updatedAt": "2026-12-24T20:16:21.952Z",
+  "revision": "b4de080c-076d-47b6-812e-008eb137962d",
+  "updatedAt": "2026-12-24T20:16:49.762Z",
   "providers": {
+    "cerebras": {
+      "models": [
+        "gpt-oss-120b"
+      ]
+    },
     "cloudflare": {
       "models": [
         "cf/openai/gpt-oss-120b",
