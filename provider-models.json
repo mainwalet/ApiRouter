@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "6fb399dd-90a0-411b-a042-63603d202757",
-  "updatedAt": "2026-12-24T20:15:33.912Z",
+  "revision": "8a9420a4-a94e-4981-8a50-60d4cce4b62d",
+  "updatedAt": "2026-12-24T20:16:21.952Z",
   "providers": {
     "cloudflare": {
       "models": [
@@ -11,7 +11,7 @@
     },
     "cohere": {
       "models": [
-        "north-mini-code-1.0"
+        "parse-v5.0"
       ]
     },
     "gemini": {
