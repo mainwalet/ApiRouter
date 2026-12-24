@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "93ff8055-e025-4a4d-9d7f-924ba45e3140",
-  "updatedAt": "2026-12-24T20:15:34.889Z",
+  "revision": "72eed9e5-b8e8-4f84-a179-6c6feeaa83fc",
+  "updatedAt": "2026-12-24T20:16:22.964Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -127,27 +127,6 @@
       "version": 1,
       "createdAt": 1792783248369,
       "updatedAt": 1794461087449
-    },
-    {
-      "id": "mc_6574cf715a6cd8ed",
-      "provider": "cohere",
-      "model": "north-mini-code-1.0",
-      "displayName": "north-mini-code-1.0",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "structured_output",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 256000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1793302365887,
-      "updatedAt": 1793461077485
     },
     {
       "id": "mc_39c2e566f68cd9ee",
