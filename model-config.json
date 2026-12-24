@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "72eed9e5-b8e8-4f84-a179-6c6feeaa83fc",
-  "updatedAt": "2026-12-24T20:16:22.964Z",
+  "revision": "48b6148e-91c4-419a-8c36-4fdc8c08bd20",
+  "updatedAt": "2026-12-24T20:16:50.741Z",
   "models": [
     {
       "id": "mc_8f0a2ef8f5b577ce",
@@ -23,27 +23,6 @@
       "version": 1,
       "createdAt": 1792779124211,
       "updatedAt": 1793460868420
-    },
-    {
-      "id": "mc_0fec7408b5a9fb4d",
-      "provider": "cerebras",
-      "model": "qwen-3.8-27b",
-      "displayName": "qwen-3.8-27b",
-      "enabled": true,
-      "capabilities": [
-        "text_input",
-        "text_output",
-        "tool_calling",
-        "image_input",
-        "streaming",
-        "reasoning"
-      ],
-      "protocol": null,
-      "contextLimit": 64000,
-      "metadata": {},
-      "version": 1,
-      "createdAt": 1792780390965,
-      "updatedAt": 1793460823595
     },
     {
       "id": "mc_c93830178f57be0b",
