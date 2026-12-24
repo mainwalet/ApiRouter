@@ -1,13 +1,38 @@
 {
   "version": 1,
-  "revision": "e0116b60-03a5-4ed1-a9a7-81f6b4eb4ce8",
-  "updatedAt": "2026-11-12T05:16:36.886Z",
+  "revision": "ad132f3a-2229-4048-8142-54c5b0745a7d",
+  "updatedAt": "2026-12-24T20:11:19.228Z",
   "providers": {
     "cloudflare": {
       "models": [
         "@cf/qwen/qwen3.8-27b",
         "@cf/nvidia/nemotron-3-120b-a12b",
-        "@cf/zai-org/glm-4.7-flash"
+        "@cf/zai-org/glm-4.7-flash",
+        "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+        "@cf/cloudflare/clairic",
+        "@cf/cloudflare/clairic-flash",
+        "@cf/cloudflare/clef",
+        "@cf/cloudflare/clef-2",
+        "@cf/cloudflare/clef-flash",
+        "@cf/cloudflare/clef-omni",
+        "@cf/daily-co/phonellm-mini-alpha-2",
+        "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+        "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+        "@cf/google/gemma-4-26b-a4b-it",
+        "@cf/ibm-granite/granite-4.0-h-micro",
+        "@cf/meta/llama-3.2-11b-vision-instruct",
+        "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "@cf/meta/llama-4-scout-17b-16e-instruct",
+        "@cf/meta/llama-guard-3-8b",
+        "@cf/mistral/mistral-7b-instruct-v0.2-lora",
+        "@cf/mistralai/mistral-small-3.1-24b-instruct",
+        "@cf/openai/gpt-oss-120b",
+        "@cf/openai/gpt-oss-20b",
+        "@cf/qwen/qwen2.5-coder-32b-instruct",
+        "@cf/swiss-ai/apertus-v1.5-8b",
+        "@cf/thinkingmachines/inkling-2-small",
+        "@cf/utter-project/eurollm-9b-it",
+        "@cf/zai-org/glm-5.3"
       ]
     },
     "cohere": {
