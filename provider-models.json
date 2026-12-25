@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "revision": "1d2a9f1b-147f-4563-bfa4-b441d5cab0c8",
-  "updatedAt": "2026-12-24T20:18:01.969Z",
+  "revision": "9438163d-6ed7-4b9e-ac95-0c8a366670c1",
+  "updatedAt": "2026-12-25T02:05:47.972Z",
   "providers": {
     "cerebras": {
       "models": [
@@ -112,7 +112,8 @@
     },
     "openrouter": {
       "models": [
-        "nvidia/nemotron-3-ultra-550b-a55b:free"
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "z-ai/glm-5.3:free"
       ]
     },
     "pollinations": {
